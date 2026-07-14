@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NITW Placement Interview Report — Pattern Analysis</title>
+<style>
+  :root{
+    --ink:#1a2233; --muted:#5c6a82; --faint:#8894a8; --line:#e2e7f0; --bg:#eef1f6; --surface:#ffffff;
+    --brand:#1f3d6b; --brand-2:#2a4f86; --accent:#d97a24; --accent-soft:#fbeada;
+    --hot:#c0392b; --hot-soft:#fbe9e6; --good:#1f8a5b; --good-soft:#e4f3ea;
+    --bar:#2a4f86; --bar-2:#d97a24;
+    --sans:"Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    --mono:"SFMono-Regular","SF Mono","JetBrains Mono","Cascadia Code",ui-monospace,Consolas,monospace;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --ink:#e7ecf4; --muted:#a3b0c6; --faint:#7c88a0; --line:#2b3446; --bg:#0f1420; --surface:#161d2c;
+      --brand:#7ea6de; --brand-2:#9cc0f0; --accent:#e79a4f; --accent-soft:#37281a;
+      --hot:#e8776a; --hot-soft:#3a211d; --good:#5cc191; --good-soft:#16301f;
+      --bar:#3f6bb0; --bar-2:#e79a4f;
+    }
+  }
+  :root[data-theme="dark"]{
+    --ink:#e7ecf4; --muted:#a3b0c6; --faint:#7c88a0; --line:#2b3446; --bg:#0f1420; --surface:#161d2c;
+    --brand:#7ea6de; --brand-2:#9cc0f0; --accent:#e79a4f; --accent-soft:#37281a;
+    --hot:#e8776a; --hot-soft:#3a211d; --good:#5cc191; --good-soft:#16301f;
+    --bar:#3f6bb0; --bar-2:#e79a4f;
+  }
+  :root[data-theme="light"]{
+    --ink:#1a2233; --muted:#5c6a82; --faint:#8894a8; --line:#e2e7f0; --bg:#eef1f6; --surface:#ffffff;
+    --brand:#1f3d6b; --brand-2:#2a4f86; --accent:#d97a24; --accent-soft:#fbeada;
+    --hot:#c0392b; --hot-soft:#fbe9e6; --good:#1f8a5b; --good-soft:#e4f3ea;
+    --bar:#2a4f86; --bar-2:#d97a24;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{font-family:var(--sans); color:var(--ink); background:var(--bg); line-height:1.62; font-size:16px; -webkit-font-smoothing:antialiased;}
+  .wrap{max-width:900px; margin:0 auto; padding:0 20px 80px;}
+
+  header.hero{background:linear-gradient(155deg,#22456f 0%, #17304f 100%); color:#fff; padding:44px 26px 34px; border-radius:0 0 18px 18px; box-shadow:0 10px 34px rgba(15,30,55,.22);}
+  .hero-inner{max-width:900px; margin:0 auto;}
+  .eyebrow{font-family:var(--mono); font-size:11px; letter-spacing:.2em; text-transform:uppercase; color:#e79a4f; font-weight:600; margin-bottom:10px;}
+  h1.title{font-size:32px; font-weight:800; letter-spacing:-.6px; margin:0 0 10px; line-height:1.1;}
+  .hero-sub{color:#b9c9df; font-size:15px; max-width:640px;}
+  .hero-stats{display:flex; gap:26px; flex-wrap:wrap; margin-top:24px;}
+  .hstat{min-width:88px;}
+  .hstat .n{font-family:var(--mono); font-size:26px; font-weight:700; color:#fff; line-height:1;}
+  .hstat .l{font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:#93a6c2; margin-top:6px;}
+
+  .note{background:var(--accent-soft); border:1px solid var(--line); border-left:4px solid var(--accent); border-radius:10px; padding:13px 16px; margin:22px 0; font-size:14px; color:var(--ink);}
+  .note b{color:var(--brand);}
+
+  h2{font-size:23px; font-weight:800; letter-spacing:-.3px; margin:44px 0 6px; padding-top:18px; border-top:2px solid var(--line); color:var(--ink);}
+  h2 .kicker{display:block; font-family:var(--mono); font-size:11px; letter-spacing:.18em; text-transform:uppercase; color:var(--accent); font-weight:600; margin-bottom:4px;}
+  h3{font-size:18px; font-weight:700; margin:26px 0 8px; color:var(--ink); letter-spacing:-.2px;}
+  h4{font-size:15px; font-weight:700; margin:18px 0 6px; color:var(--brand);}
+  p{margin:10px 0;}
+  a{color:var(--brand-2); text-decoration:none; border-bottom:1px solid transparent;}
+  a:hover{border-bottom-color:var(--brand-2);}
+  strong{color:var(--ink);}
+  em{color:var(--muted);}
+  code{font-family:var(--mono); font-size:13px; background:var(--bg); border:1px solid var(--line); border-radius:4px; padding:1px 5px;}
+
+  .lead{font-size:17px; color:var(--muted);}
+
+  ul,ol{margin:10px 0; padding-left:22px;}
+  li{margin:5px 0;}
+
+  /* TL;DR callout cards */
+  .tldr{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:18px 0;}
+  @media(max-width:640px){ .tldr{grid-template-columns:1fr;} }
+  .tcard{background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:15px 17px;}
+  .tcard .rank{font-family:var(--mono); font-size:11px; font-weight:700; color:var(--accent); letter-spacing:.08em;}
+  .tcard h4{margin:5px 0 4px; color:var(--ink); font-size:15.5px;}
+  .tcard p{margin:0; font-size:14px; color:var(--muted);}
+
+  /* Frequency bar chart */
+  .chart{background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:20px 20px 14px; margin:16px 0;}
+  .chart-title{font-size:13px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.08em; margin-bottom:16px;}
+  .brow{display:grid; grid-template-columns:150px 1fr 46px; align-items:center; gap:10px; margin:7px 0; font-size:13.5px;}
+  @media(max-width:560px){ .brow{grid-template-columns:110px 1fr 40px;} }
+  .brow .lbl{text-align:right; color:var(--ink); font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .btrack{background:var(--bg); border-radius:5px; height:20px; overflow:hidden; position:relative;}
+  .bfill{height:100%; border-radius:5px; background:var(--bar); transition:width .5s;}
+  .bfill.fund{background:var(--bar-2);}
+  .brow .val{font-family:var(--mono); font-size:12px; color:var(--muted); text-align:left;}
+  .chart-key{display:flex; gap:18px; margin-top:14px; font-size:12px; color:var(--muted); flex-wrap:wrap;}
+  .chart-key span{display:inline-flex; align-items:center; gap:6px;}
+  .swatch{width:12px; height:12px; border-radius:3px; display:inline-block;}
+
+  /* Tables */
+  .tbl-scroll{overflow-x:auto; margin:14px 0; border:1px solid var(--line); border-radius:12px;}
+  table{border-collapse:collapse; width:100%; font-size:13.5px; min-width:520px;}
+  th,td{text-align:left; padding:10px 13px; border-bottom:1px solid var(--line);}
+  th{background:var(--bg); font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); font-weight:700; position:sticky; top:0;}
+  tr:last-child td{border-bottom:none;}
+  td.num,th.num{font-family:var(--mono); text-align:right;}
+  .hot-cell{color:var(--hot); font-weight:700;}
+
+  /* Repeated-question highlight */
+  .repeat{background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:4px 0; margin:14px 0;}
+  .repeat-row{display:flex; gap:14px; align-items:baseline; padding:12px 18px; border-bottom:1px solid var(--line);}
+  .repeat-row:last-child{border-bottom:none;}
+  .repeat-count{font-family:var(--mono); font-weight:700; font-size:15px; color:#fff; background:var(--hot); border-radius:6px; padding:3px 9px; white-space:nowrap; min-width:42px; text-align:center;}
+  .repeat-count.warm{background:var(--accent);}
+  .repeat-main{flex:1;}
+  .repeat-main .q{font-weight:700; color:var(--ink);}
+  .repeat-main .meta{font-size:12.5px; color:var(--muted); margin-top:2px;}
+
+  /* Company cards */
+  .co{background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:20px 22px; margin:16px 0; position:relative; overflow:hidden;}
+  .co::before{content:""; position:absolute; left:0; top:0; bottom:0; width:5px;}
+  .co.t-a::before{background:var(--hot);}
+  .co.t-b::before{background:var(--brand-2);}
+  .co.t-c::before{background:#7b5cd6;}
+  .co.t-d::before{background:var(--faint);}
+  .co-head{display:flex; justify-content:space-between; align-items:flex-start; gap:16px; flex-wrap:wrap;}
+  .co-name{font-size:20px; font-weight:800; margin:0; letter-spacing:-.3px;}
+  .co-tags{display:flex; gap:6px; flex-wrap:wrap; margin-top:6px;}
+  .tag{font-family:var(--mono); font-size:10.5px; font-weight:700; letter-spacing:.04em; border-radius:5px; padding:2px 8px; border:1px solid var(--line); color:var(--muted); background:var(--bg);}
+  .tag.hot{background:var(--hot-soft); color:var(--hot); border-color:transparent;}
+  .tag.good{background:var(--good-soft); color:var(--good); border-color:transparent;}
+  .co-metrics{display:flex; gap:20px; flex-wrap:wrap; text-align:right;}
+  .co-metric .n{font-family:var(--mono); font-size:18px; font-weight:700; color:var(--brand); line-height:1;}
+  .co-metric .l{font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:var(--faint); margin-top:4px;}
+  .co-body{margin-top:14px;}
+  .q-list{list-style:none; padding:0; margin:8px 0;}
+  .q-list li{padding:6px 0 6px 24px; position:relative; font-size:14px; border-bottom:1px dashed var(--line);}
+  .q-list li:last-child{border-bottom:none;}
+  .q-list li::before{content:"▸"; position:absolute; left:4px; color:var(--accent); font-size:12px; top:7px;}
+  .q-list li .pat{font-family:var(--mono); font-size:10.5px; color:var(--faint); text-transform:uppercase; letter-spacing:.04em; margin-left:6px;}
+  .tipbox{background:var(--bg); border-radius:9px; padding:11px 14px; margin-top:12px; font-size:13.5px; color:var(--muted); font-style:italic; border-left:3px solid var(--accent);}
+  .tipbox b{font-style:normal; color:var(--brand);}
+
+  .studystep{display:flex; gap:14px; align-items:flex-start; background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:14px 18px; margin:10px 0;}
+  .studystep .sn{font-family:var(--mono); font-weight:700; font-size:20px; color:#fff; background:var(--brand); border-radius:8px; width:34px; height:34px; display:flex; align-items:center; justify-content:center; flex-shrink:0;}
+  .studystep .st{flex:1;}
+  .studystep h4{margin:0 0 3px;}
+  .studystep p{margin:0; font-size:14px; color:var(--muted);}
+
+  .foot{margin-top:44px; padding-top:18px; border-top:2px solid var(--line); color:var(--faint); font-size:12.5px; text-align:center;}
+  .toc{background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:16px 20px; margin:22px 0; font-size:14px;}
+  .toc-title{font-family:var(--mono); font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); margin-bottom:8px;}
+  .toc ol{margin:0; padding-left:20px; columns:2;}
+  @media(max-width:560px){ .toc ol{columns:1;} }
+  .toc a{color:var(--ink);}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="eyebrow">interNito · CSES NIT Warangal · Placement Data Analysis</div>
+    <h1 class="title">What Actually Gets Asked</h1>
+    <div class="hero-sub">A pattern-and-repetition analysis of every interview experience on the internito portal — decoded into a data-driven study plan.</div>
+    <div class="hero-stats">
+      <div class="hstat"><div class="n">101</div><div class="l">Experiences</div></div>
+      <div class="hstat"><div class="n">32</div><div class="l">Companies</div></div>
+      <div class="hstat"><div class="n">21</div><div class="l">Topics tagged</div></div>
+      <div class="hstat"><div class="n">10</div><div class="l">Repeat questions</div></div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <div class="note">
+    <b>Private study document.</b> This report was compiled from interview experiences behind the internito login (other students' personal write-ups). It is derived analysis — aggregated patterns, frequencies, and a distilled question list — kept as a local file only. It is deliberately <b>not</b> in your public GitHub repo. Treat it as a personal prep resource, not something to redistribute.
+  </div>
+
+  <div class="toc">
+    <div class="toc-title">Contents</div>
+    <ol>
+      <li><a href="#tldr">The five takeaways</a></li>
+      <li><a href="#method">Dataset &amp; method</a></li>
+      <li><a href="#macro">What gets tested (frequency)</a></li>
+      <li><a href="#repeat">Questions that literally repeat</a></li>
+      <li><a href="#format">OT format &amp; platforms</a></li>
+      <li><a href="#cgpa">CGPA &amp; the shortlist</a></li>
+      <li><a href="#companies">Company-by-company</a></li>
+      <li><a href="#plan">The data-driven study plan</a></li>
+      <li><a href="#tracker">Mapping to your tracker</a></li>
+      <li><a href="#soft">The soft-skill pattern</a></li>
+    </ol>
+  </div>
+
+  <!-- ============ TL;DR ============ -->
+  <h2 id="tldr"><span class="kicker">Executive summary</span>The five things this data tells you</h2>
+  <p class="lead">If you read nothing else, read these. Every one is backed by counts from the section it links to.</p>
+
+  <div class="tldr">
+    <div class="tcard">
+      <div class="rank">Finding 01</div>
+      <h4>DBMS/SQL beats every DSA topic</h4>
+      <p>SQL/DBMS appears in <strong>65%</strong> of all experiences and OOPS in <strong>50%</strong> — both more common than any single data-structure pattern. CS fundamentals are not optional garnish; they are the main course.</p>
+    </div>
+    <div class="tcard">
+      <div class="rank">Finding 02</div>
+      <h4>Graphs &amp; stacks lead the DSA</h4>
+      <p>Among algorithm topics, <strong>Graphs (36%)</strong>, <strong>Stacks/Queues (30%)</strong> and <strong>Trees (26%)</strong> dominate — ahead of DP and greedy. Grid-BFS and monotonic-stack show up relentlessly.</p>
+    </div>
+    <div class="tcard">
+      <div class="rank">Finding 03</div>
+      <h4>Some questions are just recycled</h4>
+      <p>The <strong>Minesweeper bomb-grid</strong> appeared in <strong>6 of 9 Microsoft</strong> interviews. "Implement a stack/queue from scratch" showed up at 5 different companies. These are free marks if you drill them.</p>
+    </div>
+    <div class="tcard">
+      <div class="rank">Finding 04</div>
+      <h4>Your CGPA is a gate, not a tiebreaker</h4>
+      <p>Nearly every write-up that gives advice says the same thing: CGPA drives the OT shortlist. Goldman Sachs candidates averaged <strong>8.05</strong>; Microsoft <strong>7.44</strong>. Below the cutoff you never see the questions.</p>
+    </div>
+    <div class="tcard">
+      <div class="rank">Finding 05</div>
+      <h4>"Think out loud" is the meta-skill</h4>
+      <p>Across companies the tips converge on one thing: start with brute force, narrate every thought, and use the interviewer for hints. Silence loses offers more than wrong answers do.</p>
+    </div>
+    <div class="tcard">
+      <div class="rank">Bonus</div>
+      <h4>Platform &amp; format are predictable</h4>
+      <p>Most OTs run on <strong>HackerRank, CodeSignal or Codility</strong>; the standard shape is <strong>2 coding questions + MCQs</strong> in 60–120 minutes. You can rehearse the exact environment.</p>
+    </div>
+  </div>
+
+  <!-- ============ METHOD ============ -->
+  <h2 id="method"><span class="kicker">Foundations</span>Dataset &amp; method</h2>
+  <p>The source is the full set of <strong>101 interview experiences</strong> published on internito, spanning <strong>32 companies</strong> and covering NIT Warangal interns and placements (batches roughly 2019–2027). Each experience carries an online-test description, listed OT questions, round-by-round interview notes, tips, CGPA cutoff, eligible branches and (sometimes) a verdict.</p>
+  <p>For this report every experience's text was run through a keyword classifier that tags it against <strong>21 topics</strong> — 15 DSA patterns plus CS-fundamental buckets (DBMS, OOPS, OS, CN, aptitude). Repeated questions were found by fingerprinting recurring problem statements across the whole corpus. Counts are "how many of the 101 experiences mention this," so a company that interviews on trees in every round still counts once per experience — the frequencies are conservative, not inflated.</p>
+  <p class="note" style="border-left-color:var(--brand); background:var(--bg);"><em>Caveat:</em> a handful of records have obvious data-entry noise (a couple of CGPA fields read "1.0" or "0.97", and "KLA Tencor"/"KLA Tensor" are the same company split by a typo). Those are called out where they matter and excluded from averages.</p>
+
+  <!-- ============ MACRO ============ -->
+  <h2 id="macro"><span class="kicker">Part 1</span>What actually gets tested</h2>
+  <p>Here is the whole corpus, ranked by how often each topic appears. Orange bars are <strong>CS fundamentals</strong>; blue bars are <strong>DSA patterns</strong>. The headline is unmissable — the top three bars are all fundamentals.</p>
+
+  <div class="chart">
+    <div class="chart-title">Topic appearance across 101 experiences</div>
+
+    <div class="brow"><div class="lbl">SQL / DBMS</div><div class="btrack"><div class="bfill fund" style="width:100%"></div></div><div class="val">66</div></div>
+    <div class="brow"><div class="lbl">OOPS</div><div class="btrack"><div class="bfill fund" style="width:77%"></div></div><div class="val">51</div></div>
+    <div class="brow"><div class="lbl">Aptitude / Logical</div><div class="btrack"><div class="bfill fund" style="width:59%"></div></div><div class="val">39</div></div>
+    <div class="brow"><div class="lbl">Graphs</div><div class="btrack"><div class="bfill" style="width:55%"></div></div><div class="val">36</div></div>
+    <div class="brow"><div class="lbl">Operating Systems</div><div class="btrack"><div class="bfill fund" style="width:53%"></div></div><div class="val">35</div></div>
+    <div class="brow"><div class="lbl">Stacks &amp; Queues</div><div class="btrack"><div class="bfill" style="width:45%"></div></div><div class="val">30</div></div>
+    <div class="brow"><div class="lbl">Trees</div><div class="btrack"><div class="bfill" style="width:39%"></div></div><div class="val">26</div></div>
+    <div class="brow"><div class="lbl">Arrays &amp; Hashing</div><div class="btrack"><div class="bfill" style="width:36%"></div></div><div class="val">24</div></div>
+    <div class="brow"><div class="lbl">Linked List</div><div class="btrack"><div class="bfill" style="width:35%"></div></div><div class="val">23</div></div>
+    <div class="brow"><div class="lbl">Dynamic Programming</div><div class="btrack"><div class="bfill" style="width:32%"></div></div><div class="val">21</div></div>
+    <div class="brow"><div class="lbl">Math / Puzzle</div><div class="btrack"><div class="bfill" style="width:32%"></div></div><div class="val">21</div></div>
+    <div class="brow"><div class="lbl">Binary Search</div><div class="btrack"><div class="bfill" style="width:21%"></div></div><div class="val">14</div></div>
+    <div class="brow"><div class="lbl">Heaps / Top-K</div><div class="btrack"><div class="bfill" style="width:21%"></div></div><div class="val">14</div></div>
+    <div class="brow"><div class="lbl">Computer Networks</div><div class="btrack"><div class="bfill fund" style="width:20%"></div></div><div class="val">13</div></div>
+    <div class="brow"><div class="lbl">Greedy</div><div class="btrack"><div class="bfill" style="width:20%"></div></div><div class="val">13</div></div>
+    <div class="brow"><div class="lbl">Recursion / Backtracking</div><div class="btrack"><div class="bfill" style="width:17%"></div></div><div class="val">11</div></div>
+    <div class="brow"><div class="lbl">Strings</div><div class="btrack"><div class="bfill" style="width:17%"></div></div><div class="val">11</div></div>
+    <div class="brow"><div class="lbl">Sliding Window</div><div class="btrack"><div class="bfill" style="width:12%"></div></div><div class="val">8</div></div>
+    <div class="brow"><div class="lbl">Bit Manipulation</div><div class="btrack"><div class="bfill" style="width:11%"></div></div><div class="val">7</div></div>
+    <div class="brow"><div class="lbl">Tries</div><div class="btrack"><div class="bfill" style="width:6%"></div></div><div class="val">4</div></div>
+    <div class="brow"><div class="lbl">Two Pointers</div><div class="btrack"><div class="bfill" style="width:6%"></div></div><div class="val">4</div></div>
+
+    <div class="chart-key">
+      <span><span class="swatch" style="background:var(--bar-2)"></span>CS fundamentals</span>
+      <span><span class="swatch" style="background:var(--bar)"></span>DSA pattern</span>
+    </div>
+  </div>
+
+  <h3>How to read this</h3>
+  <p><strong>Fundamentals are the floor.</strong> DBMS/SQL (66), OOPS (51), OS (35) and CN (13) are asked constantly — almost always as MCQs in the OT and as quick-fire questions in interviews. Candidates who "only did LeetCode" repeatedly report getting caught out on a normalization or indexing question. If your DSA is strong but your DBMS is rusty, this chart says you are optimizing the wrong thing.</p>
+  <p><strong>Within DSA, it's grids and stacks, not fancy DP.</strong> Graphs lead because so many problems are secretly grid-BFS (islands, rotten oranges, bomb-grids, flood fill). Stacks/Queues rank second largely on the back of "implement it from scratch" and monotonic-stack problems. Trees are third — Oracle and Microsoft especially love them. Meanwhile Two Pointers and Tries sit at the bottom: worth knowing, low expected value to over-invest in.</p>
+  <p><strong>Aptitude &amp; puzzles are a real bucket.</strong> 39% aptitude and 21% math/puzzle mean the quant/finance firms (Goldman, D.E. Shaw, Morgan Stanley) and service firms are testing reasoning, not just code. Don't skip the puzzles.</p>
+
+  <!-- ============ REPEATS ============ -->
+  <h2 id="repeat"><span class="kicker">Part 2</span>Questions that literally repeat</h2>
+  <p>This is the highest-leverage section in the report. These specific problems recurred across multiple experiences — sometimes the <em>identical</em> problem statement. Drilling this shortlist is the single best hours-to-marks trade available.</p>
+
+  <div class="repeat">
+    <div class="repeat-row">
+      <div class="repeat-count">×9</div>
+      <div class="repeat-main">
+        <div class="q">Minesweeper / bomb-grid</div>
+        <div class="meta">Given an <code>n×n</code> grid and bomb positions, print <code>B</code> for a bomb or the count of bombs in the 8 neighbouring cells. — <strong>6 of 9 Microsoft interviews</strong>, plus Oracle &amp; Chronus. Solvable in <code>O(8·n²)</code> brute force; that's accepted.</div>
+      </div>
+    </div>
+    <div class="repeat-row">
+      <div class="repeat-count">×6</div>
+      <div class="repeat-main">
+        <div class="q">Implement a stack / queue / deque / priority queue from scratch</div>
+        <div class="meta">Queue-using-array, queue-using-stack, stack-using-recursion, PQ-from-arrays. — Morgan Stanley, Microsoft, Goldman Sachs, Texas Instruments, Qualcomm. Know the array <em>and</em> linked-list implementation of each.</div>
+      </div>
+    </div>
+    <div class="repeat-row">
+      <div class="repeat-count warm">×4</div>
+      <div class="repeat-main">
+        <div class="q">Count subarrays with average (or sum) = K</div>
+        <div class="meta">Subtract K from each element → count subarrays with sum 0 → prefix-sum + hashmap. — A near-guaranteed Microsoft question; also Salesforce.</div>
+      </div>
+    </div>
+    <div class="repeat-row">
+      <div class="repeat-count warm">×3</div>
+      <div class="repeat-main">
+        <div class="q">Trapping Rain Water</div>
+        <div class="meta">Two-pointer with left/right max. — Amazon, Oracle, Goldman Sachs.</div>
+      </div>
+    </div>
+    <div class="repeat-row">
+      <div class="repeat-count warm">×3</div>
+      <div class="repeat-main">
+        <div class="q">Running median of a data stream</div>
+        <div class="meta">Two heaps balancing the halves. — Microsoft, Goldman Sachs.</div>
+      </div>
+    </div>
+    <div class="repeat-row">
+      <div class="repeat-count warm">×3</div>
+      <div class="repeat-main">
+        <div class="q">Max coins path in a grid</div>
+        <div class="meta">Move to adjacent cell if its value ≥ current; maximize collected coins → Dijkstra/DP with memoization. — Reused verbatim across Salesforce OTs.</div>
+      </div>
+    </div>
+    <div class="repeat-row">
+      <div class="repeat-count warm">×2</div>
+      <div class="repeat-main">
+        <div class="q">Burn the binary tree from a target node</div>
+        <div class="meta">Time to burn the whole tree starting at a given node → BFS from node treating tree as undirected. — D.E. Shaw, twice.</div>
+      </div>
+    </div>
+    <div class="repeat-row">
+      <div class="repeat-count warm">×2</div>
+      <div class="repeat-main">
+        <div class="q">Count substrings with equal number of a, b, c</div>
+        <div class="meta">Stack of <code>map&lt;char,int&gt;</code> / prefix-count trick. — D.E. Shaw signature.</div>
+      </div>
+    </div>
+    <div class="repeat-row">
+      <div class="repeat-count warm">×2</div>
+      <div class="repeat-main">
+        <div class="q">Jump Game II (minimum jumps)</div>
+        <div class="meta">Greedy BFS-by-range. — Microsoft, Chronus.</div>
+      </div>
+    </div>
+    <div class="repeat-row">
+      <div class="repeat-count warm">×2</div>
+      <div class="repeat-main">
+        <div class="q">Chemical-formula element frequency</div>
+        <div class="meta">Parse <code>h2o3u5(s3h5(h5k4)5)7</code>-style formulae with a stack. — D.E. Shaw.</div>
+      </div>
+    </div>
+  </div>
+
+  <p>Beyond these, a cluster of "standard-sheet" problems recur as one-offs across companies: <strong>Group Anagrams, Next Greater Element, Longest Substring Without Repeating, LCA, Merge Intervals, Largest Rectangle in Histogram, K Closest Points, Connect N Ropes, Sliding Window Maximum, Word Search II, Kth Largest, Second-Highest-Salary (SQL)</strong>. None individually repeats often, but collectively they <em>are</em> the interview — they map almost one-to-one onto a standard Striver/Love-Babbar sheet, which is exactly what selected candidates say they used.</p>
+
+  <!-- ============ FORMAT ============ -->
+  <h2 id="format"><span class="kicker">Part 3</span>OT format &amp; platforms</h2>
+  <p>The online test is more standardized than you'd expect. Of the 101 experiences, <strong>73 describe a coding round</strong>, and <strong>31 explicitly pair coding with an MCQ section</strong> — the canonical "2 coding questions + CS-fundamental/aptitude MCQs" shape. Only 6 were pure MCQ (notably Oracle, which historically ran an all-MCQ test).</p>
+
+  <div class="tbl-scroll">
+    <table>
+      <thead><tr><th>Platform</th><th class="num">Mentions</th><th>Who uses it</th></tr></thead>
+      <tbody>
+        <tr><td>HackerRank</td><td class="num">9</td><td>Oracle, NVIDIA, Salesforce, Goldman, D.E. Shaw…</td></tr>
+        <tr><td>CodeSignal</td><td class="num">6</td><td>Visa, Uber, Okta</td></tr>
+        <tr><td>Codility</td><td class="num">6</td><td>Microsoft, D.E. Shaw</td></tr>
+        <tr><td>CodeChef</td><td class="num">3</td><td>Various</td></tr>
+        <tr><td>AMCAT</td><td class="num">2</td><td>Amazon</td></tr>
+        <tr><td>HackerEarth</td><td class="num">2</td><td>Amazon (HackOn), Chronus</td></tr>
+        <tr><td>HirePro / SHL / Oracle Proaptitude</td><td class="num">3</td><td>AQR, Wells Fargo, Oracle</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p><strong>Practical implications:</strong></p>
+  <ul>
+    <li><strong>Microsoft &amp; D.E. Shaw run on Codility</strong> — non-proctored but plagiarism-checked, and crucially <em>no test cases shown</em> and often only one submission. Practise writing code that works without a judge holding your hand.</li>
+    <li><strong>Uber &amp; Visa use CodeSignal</strong> — Uber even has public "company challenges" there. Multiple selected candidates specifically recommend grinding Uber's CodeSignal set beforehand.</li>
+    <li><strong>Amazon uses AMCAT/HackerEarth</strong> with a distinctive <em>code-debugging</em> section (fix broken code) on top of coding + aptitude — a format you should rehearse specifically, since debugging-under-time is a different muscle.</li>
+    <li>Section-wise timers with no back-navigation (Oracle, Qualcomm) mean <strong>time management is itself the test</strong>; several candidates lost the round to the clock, not the difficulty.</li>
+  </ul>
+
+  <!-- ============ CGPA ============ -->
+  <h2 id="cgpa"><span class="kicker">Part 4</span>CGPA &amp; the shortlist</h2>
+  <p>The uncomfortable pattern: the questions in this report only matter if you clear the resume/CGPA gate first. Averaging the valid CGPA-cutoff figures per company (ignoring the junk "1.0"/"0.97" entries) gives a clear tiering.</p>
+
+  <div class="tbl-scroll">
+    <table>
+      <thead><tr><th>Company</th><th class="num">Avg cutoff</th><th class="num">Range</th><th class="num">Exp.</th><th>Note</th></tr></thead>
+      <tbody>
+        <tr><td>Goldman Sachs</td><td class="num hot-cell">8.05</td><td class="num">6.5–8.84</td><td class="num">6</td><td>Highest bar in the set</td></tr>
+        <tr><td>NVIDIA</td><td class="num">7.80</td><td class="num">7.8</td><td class="num">1</td><td>Hardware, high cutoff</td></tr>
+        <tr><td>Microsoft</td><td class="num">7.44</td><td class="num">7.0–7.5</td><td class="num">9</td><td>Consistent 7+</td></tr>
+        <tr><td>Morgan Stanley / BNY / KLA / Samsung / WBD</td><td class="num">7.50</td><td class="num">7.5</td><td class="num">—</td><td>Firm 7.5 gate</td></tr>
+        <tr><td>Oracle</td><td class="num">7.06</td><td class="num">7.0–8.06</td><td class="num">18</td><td>Broad branch eligibility</td></tr>
+        <tr><td>D.E. Shaw</td><td class="num">7.07</td><td class="num">7.0–7.5</td><td class="num">7</td><td>Hard bar is the test, not CGPA</td></tr>
+        <tr><td>Qualcomm</td><td class="num">7.06</td><td class="num">6.9–7.5</td><td class="num">5</td><td>Core/hardware</td></tr>
+        <tr><td>Salesforce</td><td class="num">7.00</td><td class="num">7.0</td><td class="num">7</td><td>Pure-DSA interviews</td></tr>
+        <tr><td>Amazon</td><td class="num">7.16</td><td class="num">6.5–8.22</td><td class="num">9</td><td>Widest branch pool</td></tr>
+        <tr><td>PhonePe / Disney+ / TI / John Deere / NatWest / NPCI</td><td class="num good-cell" style="color:var(--good)">6.0–6.5</td><td class="num">—</td><td class="num">—</td><td>More accessible cutoffs</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>Read together with the tips, the message from selected candidates is blunt and repeated almost word-for-word: <em>"Please build CGPA. They are important criteria for OT shortlisting"</em> (Amazon), <em>"keep your CGPA as high as you can… several companies shortlist based on cg and resume"</em> (Microsoft). CGPA is a filter applied before anyone reads your code.</p>
+
+  <!-- ============ COMPANIES ============ -->
+  <h2 id="companies"><span class="kicker">Part 5</span>Company-by-company</h2>
+  <p>The nine highest-signal recruiters (by volume of data), each with its real OT shape, the concrete questions pulled from the write-ups, and the recurring advice. Colour stripe = rough difficulty tier: <span style="color:var(--hot);font-weight:700">red</span> hard/algorithmic, <span style="color:var(--brand-2);font-weight:700">blue</span> FAANG-medium, <span style="color:#7b5cd6;font-weight:700">purple</span> hardware/core, <span style="color:var(--faint);font-weight:700">grey</span> service/banking.</p>
+
+  <!-- Oracle -->
+  <div class="co t-b">
+    <div class="co-head">
+      <div>
+        <h3 class="co-name">Oracle</h3>
+        <div class="co-tags"><span class="tag hot">18 experiences — most data</span><span class="tag">Tier B</span><span class="tag good">Verdicts: selected ×3</span></div>
+      </div>
+      <div class="co-metrics">
+        <div class="co-metric"><div class="n">~3.2</div><div class="l">Rounds</div></div>
+        <div class="co-metric"><div class="n">7.06</div><div class="l">CGPA</div></div>
+      </div>
+    </div>
+    <div class="co-body">
+      <p><strong>OT shape:</strong> historically an <em>all-MCQ</em>, sectionally-timed test (no back-navigation) — English comprehension → <strong>binary trees &amp; AVL trees</strong> (heavily) → mental-ability/aptitude → CS fundamentals (DBMS, OOPS, CN, OS). Recent cycles add a coding section with 2 DSA questions + MCQs on HackerRank.</p>
+      <h4>Concrete questions asked</h4>
+      <ul class="q-list">
+        <li>Reverse only the vowels of a string <span class="pat">strings</span></li>
+        <li>Find the index of the k-th occurrence of a number in an array <span class="pat">arrays</span></li>
+        <li>Search whether a string exists in a large list — answered with a <strong>trie</strong> <span class="pat">tries</span></li>
+        <li>Implement &amp; trace <strong>quicksort</strong> live on an IDE <span class="pat">sorting</span></li>
+        <li>Detect the loop and delete duplicates in an unsorted linked list <span class="pat">linked list</span></li>
+        <li>K most frequent elements in an array <span class="pat">heaps</span></li>
+        <li>Longest substring without repeating characters <span class="pat">sliding window</span></li>
+        <li>Design a linked-list class with stack &amp; queue as child classes <span class="pat">OOP + LL</span></li>
+        <li>Insert into an always-sorted linked list; minimum coins for a target <span class="pat">LL / DP</span></li>
+        <li>Check if reversing one subarray can sort the array <span class="pat">arrays</span></li>
+        <li>Trapping Rain Water · Interleaving String · Sort a Stack using recursion <span class="pat">classics</span></li>
+        <li>Write 10–12 live <strong>SQL queries</strong>; second-highest salary; sum of all substrings of a number <span class="pat">SQL</span></li>
+      </ul>
+      <div class="tipbox"><b>Selected candidates say:</b> "Be well prepared with DBMS, OOP, Java and Data Structures — <b>DBMS is especially important.</b>" Interviewers are friendly; stay calm, and know every line on your resume cold.</div>
+    </div>
+  </div>
+
+  <!-- Microsoft -->
+  <div class="co t-b">
+    <div class="co-head">
+      <div>
+        <h3 class="co-name">Microsoft</h3>
+        <div class="co-tags"><span class="tag hot">Minesweeper in 6 of 9</span><span class="tag">Tier B</span><span class="tag">Codility, non-proctored</span></div>
+      </div>
+      <div class="co-metrics">
+        <div class="co-metric"><div class="n">~2.9</div><div class="l">Rounds</div></div>
+        <div class="co-metric"><div class="n">7.44</div><div class="l">CGPA</div></div>
+      </div>
+    </div>
+    <div class="co-body">
+      <p><strong>OT shape:</strong> 2 coding questions on Codility, non-proctored but plagiarism-checked, frequently only one submission and no visible test cases. The two OT questions are astonishingly stable across years.</p>
+      <h4>Concrete questions asked</h4>
+      <ul class="q-list">
+        <li><strong>Minesweeper bomb-grid</strong> — print <code>B</code> or the count of bombs in the 8 adjacent cells <span class="pat">graphs/grid — repeated ×6</span></li>
+        <li><strong>Count subarrays with average = K</strong> (reduces to sum-zero + hashing) <span class="pat">arrays — repeated ×4</span></li>
+        <li>Implement a <strong>priority queue from arrays</strong> (insert/delete/extract-min/max, no STL) <span class="pat">heaps</span></li>
+        <li>Largest Rectangle in a Histogram (brute → monotonic stack) <span class="pat">stack</span></li>
+        <li>Word Search II / find all N-length words in a 4×4 matrix <span class="pat">trie + backtracking</span></li>
+        <li>Sliding Window Maximum <span class="pat">deque</span></li>
+        <li>Clone a linked list with a random pointer; LCA in a BST <span class="pat">LL / BST</span></li>
+        <li>Running median of a stream; count of a pattern as a subsequence <span class="pat">heaps / DP</span></li>
+        <li>Reverse each word of a string in place; all permutations of a string <span class="pat">strings / backtracking</span></li>
+        <li>Jump Game II — minimum jumps <span class="pat">greedy — repeated ×2</span></li>
+      </ul>
+      <div class="tipbox"><b>Selected candidates say:</b> Write <b>readable code</b> (meaningful names, real function names). Rehearse a crisp intro. <b>Always start with brute force, then optimize.</b> "Keep solving the Striver 455 sheet, be consistent, and refer to company-wise sheets before the interview."</div>
+    </div>
+  </div>
+
+  <!-- D.E. Shaw -->
+  <div class="co t-a">
+    <div class="co-head">
+      <div>
+        <h3 class="co-name">D.E. Shaw</h3>
+        <div class="co-tags"><span class="tag hot">Tier A — hardest bar</span><span class="tag">Codility</span><span class="tag good">Verdict: selected</span></div>
+      </div>
+      <div class="co-metrics">
+        <div class="co-metric"><div class="n">~2.6</div><div class="l">Rounds</div></div>
+        <div class="co-metric"><div class="n">7.07</div><div class="l">CGPA</div></div>
+      </div>
+    </div>
+    <div class="co-body">
+      <p><strong>OT shape:</strong> the hardest algorithmic bar in the set — heavy on graphs, advanced DP and clever data-structure design. Interviews are "heavily technical: DSA, DBMS and language proficiency" with projects used only as filler.</p>
+      <h4>Concrete questions asked</h4>
+      <ul class="q-list">
+        <li>Count substrings with <strong>equal number of a, b, c</strong> (stack of maps) <span class="pat">strings — repeated ×2</span></li>
+        <li>Frequency of each element in a <strong>chemical formula</strong> like <code>h2o3u5(...)7</code> <span class="pat">stack — repeated ×2</span></li>
+        <li><strong>Burn the binary tree</strong> from a target node — total burn time <span class="pat">trees/BFS — repeated ×2</span></li>
+        <li>Smallest superstring containing 3 given strings as substrings <span class="pat">strings/permutations</span></li>
+        <li>Count subarrays of arr1 containing all elements of arr2 (extras allowed) <span class="pat">sliding window</span></li>
+        <li>First missing positive in an unsorted array <span class="pat">arrays</span></li>
+        <li>Max tax cutoff C such that collected tax ≥ B (binary-search the answer) <span class="pat">binary search</span></li>
+        <li>Min element of a stack in O(1); sorted-then-swapped array reconstruction <span class="pat">stack / arrays</span></li>
+        <li>Design a smart-pointer refcount with a static <code>unordered_map</code> <span class="pat">system/OOP</span></li>
+      </ul>
+      <div class="tipbox"><b>Selected candidate's prep:</b> CP + the <b>Love Babbar 450 DSA</b> sheet + ~60–70% of InterviewBit. "Interviewers help you when stuck — it was a great experience." Language proficiency (C++) is explicitly evaluated.</div>
+    </div>
+  </div>
+
+  <!-- Amazon -->
+  <div class="co t-b">
+    <div class="co-head">
+      <div>
+        <h3 class="co-name">Amazon</h3>
+        <div class="co-tags"><span class="tag">Tier B</span><span class="tag">AMCAT — has a debugging section</span><span class="tag">Widest branch pool</span></div>
+      </div>
+      <div class="co-metrics">
+        <div class="co-metric"><div class="n">~1.6</div><div class="l">Rounds*</div></div>
+        <div class="co-metric"><div class="n">7.16</div><div class="l">CGPA</div></div>
+      </div>
+    </div>
+    <div class="co-body">
+      <p><strong>OT shape:</strong> AMCAT/HackerEarth with distinct sections — <strong>code debugging</strong> (fix broken code, easy), aptitude (medium), coding (2 questions), behavioural, and a feedback section. Also recruits via the "HackOn with Amazon" hackathon route. <em>(*Round count is low because several records are OT-only / hackathon entries.)</em></p>
+      <h4>Concrete questions asked</h4>
+      <ul class="q-list">
+        <li>Minimum spanning tree — coded with classes (<strong>Kruskal + union-find</strong>) <span class="pat">graphs</span></li>
+        <li>Maximum-average subtree; other subtree-operation variants <span class="pat">trees</span></li>
+        <li>Number of Square Matrices with All 1s <span class="pat">DP</span></li>
+        <li>Subarrays with K Different Integers <span class="pat">sliding window</span></li>
+        <li>K nearest points to a resource <span class="pat">heaps / top-K</span></li>
+        <li>Trapping Rain Water (two-pointer) <span class="pat">stack/arrays — repeated ×3 overall</span></li>
+        <li>Connect N ropes at minimum cost <span class="pat">greedy/heap</span></li>
+        <li>"Illusive OR": array + range queries maximizing OR over a segment <span class="pat">segment/bitmask — tough</span></li>
+        <li>Greedy plan+feature max cost with forbidden pairs; greedy price-range reduction <span class="pat">greedy</span></li>
+      </ul>
+      <div class="tipbox"><b>Selected candidates say:</b> Amazon asks <b>standard questions</b> — grind the classic "Amazon final interview questions" LeetCode list. <b>"Code aloud"</b> — they want to see how you think. And build CGPA for the shortlist.</div>
+    </div>
+  </div>
+
+  <!-- Goldman Sachs -->
+  <div class="co t-a">
+    <div class="co-head">
+      <div>
+        <h3 class="co-name">Goldman Sachs</h3>
+        <div class="co-tags"><span class="tag hot">Highest CGPA bar — 8.05 avg</span><span class="tag">Tier A/B</span><span class="tag">Brutal aptitude section</span></div>
+      </div>
+      <div class="co-metrics">
+        <div class="co-metric"><div class="n">~3.0</div><div class="l">Rounds</div></div>
+        <div class="co-metric"><div class="n">8.05</div><div class="l">CGPA</div></div>
+      </div>
+    </div>
+    <div class="co-body">
+      <p><strong>OT shape:</strong> 4 sections — 2–3 coding questions (moderate→advanced), a notoriously hard aptitude section, plus CS-fundamental MCQs (DSA/OOPS/OS/DBMS). Multiple candidates single out the aptitude as the hardest part of any OT they sat.</p>
+      <h4>Concrete questions asked</h4>
+      <ul class="q-list">
+        <li>Distribute Candies; Length of Longest Fibonacci Subsequence (LeetCode) <span class="pat">arrays / DP</span></li>
+        <li>Find a&lt;b&lt;c with a+b+c=N and a²+b²=c² (Pythagorean) <span class="pat">math</span></li>
+        <li>Knight's minimum moves on an m×n board <span class="pat">graphs/BFS</span></li>
+        <li>Min operations to switch on all bulbs (binary array) <span class="pat">greedy</span></li>
+        <li>Running median of a stream <span class="pat">heaps — repeated ×3 overall</span></li>
+        <li>Group all anagrams together <span class="pat">hashing</span></li>
+        <li>Twitter-style fan-out: deliver a celebrity's tweets to millions efficiently <span class="pat">system design</span></li>
+        <li>Implement a deque; a key-value queue with update-on-enqueue <span class="pat">design</span></li>
+        <li>Decode-ways count (a→1, b→2…) <span class="pat">DP</span></li>
+      </ul>
+      <div class="tipbox"><b>Selected candidates say:</b> "Strong grip over DSA — especially the <b>standard questions</b>. Keep revising OOPS and DBMS even if they don't always appear. Be interactive, state even the brute solution, and communicate constantly."</div>
+    </div>
+  </div>
+
+  <!-- Salesforce -->
+  <div class="co t-b">
+    <div class="co-head">
+      <div>
+        <h3 class="co-name">Salesforce</h3>
+        <div class="co-tags"><span class="tag">Tier B</span><span class="tag good">Pure-DSA interviews</span><span class="tag">HackerRank / Codility</span></div>
+      </div>
+      <div class="co-metrics">
+        <div class="co-metric"><div class="n">~2.3</div><div class="l">Rounds</div></div>
+        <div class="co-metric"><div class="n">7.00</div><div class="l">CGPA</div></div>
+      </div>
+    </div>
+    <div class="co-body">
+      <p><strong>OT shape:</strong> 2–3 DSA questions, "little-optimised brute force" often passes. Several candidates report interviews that were <em>purely</em> DSA/coding — no DBMS or OOPS asked — making it one of the more predictable stacks.</p>
+      <h4>Concrete questions asked</h4>
+      <ul class="q-list">
+        <li><strong>Max coins path in a grid</strong> — move to a cell with value ≥ current; Dijkstra + memo <span class="pat">graphs/DP — repeated ×3</span></li>
+        <li>Max square sub-matrix of 1s; max ones in a row of a binary matrix <span class="pat">DP / matrix</span></li>
+        <li>Minimum platforms for a railway station <span class="pat">greedy</span></li>
+        <li>Min changes to make a T/F string alternate (XOR insight) <span class="pat">bit manipulation</span></li>
+        <li>Insert an interval without overlaps <span class="pat">intervals</span></li>
+        <li>Subarray with a given sum S <span class="pat">hashing</span></li>
+        <li>IP addresses within a CIDR range, sorted (subnet masking) <span class="pat">bit/CN</span></li>
+        <li>Count "special numbers" in [A,B] (digits split into equal-sum subsets) <span class="pat">math/DP</span></li>
+        <li>Next greater element in linear time (monotonic stack); add sum of smaller BST nodes <span class="pat">stack / BST</span></li>
+        <li>Merge two sorted arrays in a single pass; pair with sum K <span class="pat">two pointers</span></li>
+      </ul>
+      <div class="tipbox"><b>Selected candidates say:</b> Stay calm in the OT — optimised brute force works. In interviews, <b>keep talking and actually smile.</b> Skim GfG archives &amp; LeetCode company-wise the night before. "They check understanding and adaptability, not raw speed."</div>
+    </div>
+  </div>
+
+  <!-- Uber -->
+  <div class="co t-b">
+    <div class="co-head">
+      <div>
+        <h3 class="co-name">Uber</h3>
+        <div class="co-tags"><span class="tag">Tier B</span><span class="tag hot">Graph &amp; DP focused</span><span class="tag good">Verdict: selected</span></div>
+      </div>
+      <div class="co-metrics">
+        <div class="co-metric"><div class="n">~3.0</div><div class="l">Rounds</div></div>
+        <div class="co-metric"><div class="n">—</div><div class="l">CGPA n/a</div></div>
+      </div>
+    </div>
+    <div class="co-body">
+      <p><strong>OT shape:</strong> CodeSignal, ~90–120 min, 3–4 questions with partial marking and free navigation/resubmission. Selected candidates <strong>strongly recommend Uber's own CodeSignal company challenges</strong> as practice.</p>
+      <h4>Concrete questions asked</h4>
+      <ul class="q-list">
+        <li>Largest plus-sign of 1s in a binary matrix <span class="pat">DP/matrix</span></li>
+        <li>All palindromic permutations of a string <span class="pat">backtracking</span></li>
+        <li>Grid-query problem (deactivate rows/cols, report min active cell) with pointers <span class="pat">arrays/design</span></li>
+        <li>Reconstruct a binary tree from preorder + postorder <span class="pat">trees</span></li>
+        <li>Count nodes of full / complete binary tree in O(h) <span class="pat">trees</span></li>
+        <li>BFS / shortest path on a 2D matrix <span class="pat">graphs</span></li>
+      </ul>
+      <div class="tipbox"><b>Selected candidates say:</b> "Uber mainly focuses on <b>dynamic programming and graphs.</b>" They often take two candidates — a next-day extended shortlist is common. Express every thought; use the interviewer for hints.</div>
+    </div>
+  </div>
+
+  <!-- Qualcomm / hardware -->
+  <div class="co t-c">
+    <div class="co-head">
+      <div>
+        <h3 class="co-name">Qualcomm &amp; the hardware tier</h3>
+        <div class="co-tags"><span class="tag" style="background:#7b5cd6;color:#fff;border:0">Tier C — core/embedded</span><span class="tag hot">C only · bits mandatory</span><span class="tag">+ NVIDIA, TI, Cisco</span></div>
+      </div>
+      <div class="co-metrics">
+        <div class="co-metric"><div class="n">2.2</div><div class="l">Rounds</div></div>
+        <div class="co-metric"><div class="n">7.06</div><div class="l">CGPA</div></div>
+      </div>
+    </div>
+    <div class="co-body">
+      <p><strong>OT shape:</strong> MCQ-heavy, sectionally timed, with a profile choice (Software / Digital / Communication). Sections: aptitude, C programming (read-the-code, find-the-output), and core electronics. <strong>Bit manipulation and C pointers are non-negotiable.</strong></p>
+      <h4>Concrete questions asked</h4>
+      <ul class="q-list">
+        <li><strong>Qualcomm:</strong> length of loop in a linked list; queue-using-stack; array of function pointers (10 fns); set/clear/toggle the n-th bit; find-the-output C traps <span class="pat">C / bits / LL</span></li>
+        <li><strong>Texas Instruments:</strong> Reverse Linked List (LC 206), Min Size Subarray Sum (LC 209), Min Falling Path Sum (LC 931), queue-in-C, set all odd-position bits to 0, <code>sizeof</code>/unsigned-int limits, sort a matrix row-then-column in C <span class="pat">C / DP / bits</span></li>
+        <li><strong>NVIDIA:</strong> HackerRank — 27 MCQs + 1 coding + 1 debugging; MCQs span DSA, OS, CN, digital <span class="pat">MCQ-heavy</span></li>
+        <li><strong>Cisco:</strong> 42 questions / 1.5h — 2 (tough) coding + 40 MCQs <span class="pat">MCQ-heavy</span></li>
+        <li>Digital prep list candidates cite: Boolean algebra, K-maps, combinational/sequential logic, ASM charts, memories, static timing analysis <span class="pat">electronics</span></li>
+      </ul>
+      <div class="tipbox"><b>Selected candidate says:</b> "Getting an intern at Qualcomm is pretty easy — focus on <b>hardware fundamentals</b>, learn some software too, and be personable. Turn on detective mode for the aptitude section." Interviewers ask about your resume-claimed strengths, so be ready to defend them.</div>
+    </div>
+  </div>
+
+  <!-- Rest, condensed -->
+  <div class="co t-b">
+    <div class="co-head">
+      <div>
+        <h3 class="co-name">The rest, in brief</h3>
+        <div class="co-tags"><span class="tag">PhonePe · Morgan Stanley · Mastercard · Visa · service/banking</span></div>
+      </div>
+    </div>
+    <div class="co-body">
+      <h4>PhonePe <span style="font-weight:400;color:var(--muted)">— graph-heavy, medium→hard, CGPA 6.0</span></h4>
+      <p>Almost pure LeetCode links: Minimum Swaps to Group 1s II, Paths in Matrix Divisible by K, Asteroid Collision, Freedom Trail, Min Time to Reach Last Room II — plus hard custom graph problems (articulation points / "linchpin agents", a Zuma-style marble game, ladder-pattern range queries). If you're targeting PhonePe, <strong>graphs and DP are the whole game.</strong></p>
+      <h4>Morgan Stanley <span style="font-weight:400;color:var(--muted)">— CGPA 7.5</span></h4>
+      <p>Inorder successor with a parent pointer; queue using one stack; sort a linked list (they want <strong>merge sort</strong>, not insertion sort); Longest Valid Parentheses; merge-intervals variant; BFS on a signal-strength grid.</p>
+      <h4>Mastercard <span style="font-weight:400;color:var(--muted)">— CGPA 6.5–7.5</span></h4>
+      <p>Sort array by frequency; longest palindromic substring; sum of all substrings of a number; merge sort; stack + remove-duplicates + sort a linked list; decode an encoded message. Paired with basic SQL/DBMS theory.</p>
+      <h4>Visa <span style="font-weight:400;color:var(--muted)">— CodeSignal, 4 questions, CGPA 7.0–7.5</span></h4>
+      <p>Longest common prefix after removing one character; stone-smashing (priority-queue / Last Stone Weight); Jump Game II; binary-string seating. Brute force is often accepted on the easy ones.</p>
+      <h4>Service &amp; banking tier <span style="font-weight:400;color:var(--muted)">— Wells Fargo, Deutsche Bank, NatWest, NPCI, BNY Mellon</span></h4>
+      <p>Project-driven interviews with OOPS/DBMS theory and one easy–medium coding question to finish. NatWest's OT adds SQL/DBMS + English + logical reasoning. NPCI ran a long 4-section OT (grammar, standard DP coding, aptitude). Accessible CGPA cutoffs (6.0–6.5) make these strong safety options.</p>
+    </div>
+  </div>
+
+  <!-- ============ PLAN ============ -->
+  <h2 id="plan"><span class="kicker">Part 6</span>The data-driven study plan</h2>
+  <p>Priority order derived directly from the frequencies above — do these top to bottom, not by what's most fun.</p>
+
+  <div class="studystep"><div class="sn">1</div><div class="st"><h4>Lock down DBMS + SQL first</h4><p>It's the #1 topic (66/101). Normalization, indexing, transactions/ACID, joins, and writing live queries (second-highest-salary, group-by aggregates). Oracle will literally hand you 10–12 queries to write. This is the highest-ROI weekend you can spend.</p></div></div>
+  <div class="studystep"><div class="sn">2</div><div class="st"><h4>Drill the 10 repeated questions to reflex</h4><p>Minesweeper grid, implement stack/queue/PQ from scratch, subarrays-with-sum/avg-K, Trapping Rain Water, running median, max-coins grid path, burn-the-tree, equal-abc substrings, Jump Game II, chemical-formula parsing. These recur — you should be able to code them without thinking.</p></div></div>
+  <div class="studystep"><div class="sn">3</div><div class="st"><h4>Solidify OOPS &amp; OS theory</h4><p>#2 and #5 topics (51 and 35). Four pillars + real examples, virtual functions, and the OS staples: deadlock, scheduling, paging, threads vs processes, mutex/semaphore. Almost always MCQs — cheap marks if prepared, silent killers if not.</p></div></div>
+  <div class="studystep"><div class="sn">4</div><div class="st"><h4>Grind the core DSA trio: Graphs → Stacks → Trees</h4><p>Grid-BFS (islands, rotten oranges, flood fill, bomb-grid), monotonic stack (next-greater, histogram, rain-water), and tree recursion (traversals, LCA, diameter, views, burn). This trio covers the bulk of DSA appearances.</p></div></div>
+  <div class="studystep"><div class="sn">5</div><div class="st"><h4>Add Arrays/Hashing, Linked List, DP, Heaps</h4><p>Prefix-sum + hashing, linked-list surgery (reverse, cycle, merge, random-pointer), the standard DP set (coin change, LIS, knapsack, jumps, grid paths), and two-heap / top-K patterns.</p></div></div>
+  <div class="studystep"><div class="sn">6</div><div class="st"><h4>Don't skip aptitude &amp; puzzles</h4><p>39% aptitude, 21% puzzles. Essential for Goldman, D.E. Shaw, Morgan Stanley and the whole service tier. Practise timed quant and a handful of classic brain-teasers.</p></div></div>
+  <div class="studystep"><div class="sn">7</div><div class="st"><h4>If targeting hardware (Qualcomm/TI/NVIDIA): C + bits</h4><p>Bit manipulation (set/clear/toggle, XOR tricks), C pointers &amp; function pointers, read-the-output traps, and digital electronics (K-maps, sequential logic, STA). A separate track from the software prep.</p></div></div>
+  <div class="studystep"><div class="sn">8</div><div class="st"><h4>Rehearse the exact platform &amp; the "code aloud" habit</h4><p>Do timed sets on HackerRank/CodeSignal/Codility; practise Uber's CodeSignal challenges and Amazon's debugging format. And rehearse narrating your approach out loud — the tips are unanimous that this is what separates offers from rejections.</p></div></div>
+
+  <!-- ============ TRACKER MAP ============ -->
+  <h2 id="tracker"><span class="kicker">Part 7</span>How this maps to your DSA tracker</h2>
+  <p>Your <strong>DSA Pattern Tracker</strong> already organizes 17 patterns by P0–P2 priority. This dataset validates that priority ordering — and suggests one adjustment. Here's the reconciliation:</p>
+  <div class="tbl-scroll">
+    <table>
+      <thead><tr><th>Tracker pattern</th><th>Your priority</th><th class="num">Real frequency</th><th>Verdict from data</th></tr></thead>
+      <tbody>
+        <tr><td>Arrays &amp; Hashing</td><td>P0</td><td class="num">24%</td><td>✓ Correctly P0</td></tr>
+        <tr><td>Binary Search</td><td>P0</td><td class="num">14%</td><td>✓ Keep — "binary search the answer" recurs</td></tr>
+        <tr><td>Strings</td><td>P0</td><td class="num">11%</td><td>✓ Keep P0</td></tr>
+        <tr><td>Stacks / Monotonic Stack</td><td>P1</td><td class="num hot-cell">30%</td><td>⬆ Under-rated — behaves like a P0</td></tr>
+        <tr><td>Trees</td><td>P1</td><td class="num">26%</td><td>✓ Strong P1, near-P0</td></tr>
+        <tr><td>Linked List</td><td>P1</td><td class="num">23%</td><td>✓ Correctly high</td></tr>
+        <tr><td>Heaps / Top-K</td><td>P1</td><td class="num">14%</td><td>✓ Keep P1</td></tr>
+        <tr><td>Graphs</td><td>P2</td><td class="num hot-cell">36%</td><td>⬆⬆ Most-tested DSA topic — treat as P0/P1, not P2</td></tr>
+        <tr><td>Dynamic Programming</td><td>P2</td><td class="num">21%</td><td>⬆ Higher than its P2 label suggests</td></tr>
+        <tr><td>Greedy</td><td>P2</td><td class="num">13%</td><td>✓ P2 is fair</td></tr>
+        <tr><td>Bit Manipulation</td><td>P2</td><td class="num">7%</td><td>✓ P2 overall — but P0 for hardware roles</td></tr>
+        <tr><td>Tries</td><td>P2</td><td class="num">4%</td><td>✓ Genuinely low-frequency</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p><strong>The one big correction:</strong> your tracker files <strong>Graphs as P2</strong>, but the data makes it the single most-tested DSA topic at 36% (mostly as grid-BFS). If you're prioritizing by real interview odds, Graphs and Stacks deserve to jump the queue. The tracker has no bucket for CS fundamentals (DBMS/OOPS/OS) — which this report shows are the most-tested subjects of all — so keep those on a separate track alongside it.</p>
+
+  <!-- ============ SOFT ============ -->
+  <h2 id="soft"><span class="kicker">Part 8</span>The soft-skill pattern nobody drills</h2>
+  <p>The tips fields are remarkably consistent across companies and years. Distilled, the selected candidates keep repeating five behaviours:</p>
+  <ol>
+    <li><strong>Code aloud, always.</strong> Every top-company write-up says it. The interviewer is grading your thought process, not just the final code. Silence reads as being stuck.</li>
+    <li><strong>Brute force first, then optimize.</strong> State the naive solution immediately, then improve it. Jumping straight for optimal and stalling is worse than a narrated brute-force.</li>
+    <li><strong>Use the interviewer.</strong> They give hints on purpose. Ask clarifying questions; "something is better than nothing."</li>
+    <li><strong>Own your resume.</strong> Anything you list is fair game — several rounds were pure resume/project deep-dives. Don't write what you can't defend.</li>
+    <li><strong>Stay calm &amp; keep talking.</strong> Interviewers are described as friendly almost universally. Candidates who panicked recovered once they slowed down. Rejections are noisy — keep going.</li>
+  </ol>
+
+  <div class="foot">
+    Compiled from 101 internito interview experiences · pattern &amp; frequency analysis · private local study document.<br>
+    Frequencies are appearance-counts across experiences; treat single-experience companies as directional, not definitive.
+  </div>
+
+</div>
+
+<script>
+  // Respect a manual theme toggle if the host sets data-theme; otherwise follow the OS.
+  (function(){
+    try{
+      var stored = localStorage.getItem('report-theme');
+      if(stored){ document.documentElement.setAttribute('data-theme', stored); }
+    }catch(e){}
+  })();
+</script>
+</body>
+</html>
