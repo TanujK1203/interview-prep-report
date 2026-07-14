@@ -145,6 +145,12 @@
   .toc ol{margin:0; padding-left:20px; columns:2;}
   @media(max-width:560px){ .toc ol{columns:1;} }
   .toc a{color:var(--ink);}
+
+  /* Auto-linked LeetCode problem names */
+  a.lclink{ color:var(--brand-2); text-decoration:none; border-bottom:1px solid rgba(127,166,222,.5); white-space:normal; }
+  a.lclink:hover{ border-bottom-color:var(--brand-2); }
+  a.lclink::after{ content:"\2197"; font-size:.72em; vertical-align:super; margin-left:1px; opacity:.6; }
+  @media print{ a.lclink{ border-bottom-color:transparent; } }
 </style>
 </head>
 <body>
@@ -724,6 +730,100 @@
       var stored = localStorage.getItem('report-theme');
       if(stored){ document.documentElement.setAttribute('data-theme', stored); }
     }catch(e){}
+  })();
+</script>
+
+<script>
+  /* Turn recognized LeetCode problem names into clickable links.
+     Only canonical, unambiguous problems are mapped — company-specific or
+     non-LeetCode items (Minesweeper grid, Illusive OR, Twitter fan-out, chemical
+     formula, etc.) are intentionally left unlinked rather than mislinked. */
+  (function(){
+    var MAP = {
+      "Trapping Rain Water":"trapping-rain-water",
+      "Interleaving String":"interleaving-string",
+      "Largest Rectangle in a Histogram":"largest-rectangle-in-histogram",
+      "Largest Rectangle in Histogram":"largest-rectangle-in-histogram",
+      "Word Search II":"word-search-ii",
+      "Sliding Window Maximum":"sliding-window-maximum",
+      "LCA in a BST":"lowest-common-ancestor-of-a-binary-search-tree",
+      "Jump Game II":"jump-game-ii",
+      "Number of Square Matrices with All 1s":"count-square-submatrices-with-all-ones",
+      "Subarrays with K Different Integers":"subarrays-with-k-different-integers",
+      "Distribute Candies":"distribute-candies",
+      "Length of Longest Fibonacci Subsequence":"length-of-longest-fibonacci-subsequence",
+      "Group all anagrams":"group-anagrams",
+      "Group Anagrams":"group-anagrams",
+      "Next Greater Element":"next-greater-element-i",
+      "Longest substring without repeating characters":"longest-substring-without-repeating-characters",
+      "Longest Substring Without Repeating":"longest-substring-without-repeating-characters",
+      "Merge Intervals":"merge-intervals",
+      "Insert Interval":"insert-interval",
+      "K Closest Points":"k-closest-points-to-origin",
+      "K nearest points":"k-closest-points-to-origin",
+      "Kth Largest":"kth-largest-element-in-an-array",
+      "K most frequent elements":"top-k-frequent-elements",
+      "First missing positive":"first-missing-positive",
+      "Running median of a data stream":"find-median-from-data-stream",
+      "Running median of a stream":"find-median-from-data-stream",
+      "Clone a linked list with a random pointer":"copy-list-with-random-pointer",
+      "Reconstruct a binary tree from preorder + postorder":"construct-binary-tree-from-preorder-and-postorder-traversal",
+      "All palindromic permutations of a string":"palindrome-permutation-ii",
+      "all permutations of a string":"permutations",
+      "Largest plus-sign of 1s":"largest-plus-sign",
+      "Longest Valid Parentheses":"longest-valid-parentheses",
+      "longest palindromic substring":"longest-palindromic-substring",
+      "Sort array by frequency":"sort-array-by-increasing-frequency",
+      "Asteroid Collision":"asteroid-collision",
+      "Freedom Trail":"freedom-trail",
+      "Minimum Swaps to Group 1s II":"minimum-swaps-to-group-all-1s-together-ii",
+      "Paths in Matrix Divisible by K":"paths-in-matrix-whose-sum-is-divisible-by-k",
+      "Min Time to Reach Last Room II":"find-minimum-time-to-reach-last-room-ii",
+      "Last Stone Weight":"last-stone-weight",
+      "Reverse Linked List":"reverse-linked-list",
+      "Min Size Subarray Sum":"minimum-size-subarray-sum",
+      "Min Falling Path Sum":"minimum-falling-path-sum",
+      "Second-Highest-Salary":"second-highest-salary",
+      "Reverse only the vowels of a string":"reverse-vowels-of-a-string",
+      "Reverse each word of a string in place":"reverse-words-in-a-string"
+    };
+    var entries = Object.keys(MAP).sort(function(a,b){return b.length-a.length;}).map(function(p){
+      return {
+        re: new RegExp("\\b" + p.replace(/[.*+?^${}()|[\]\\]/g,"\\$&") + "\\b", "i"),
+        url: /^https?:/.test(MAP[p]) ? MAP[p] : "https://leetcode.com/problems/" + MAP[p] + "/"
+      };
+    });
+    var SKIP = {A:1,CODE:1,SCRIPT:1,STYLE:1,TH:1,BUTTON:1,H1:1};
+    function linkify(textNode){
+      var text = textNode.nodeValue, best = null;
+      for(var i=0;i<entries.length;i++){
+        var m = entries[i].re.exec(text);
+        if(m && (best===null || m.index < best.index)){
+          best = {index:m.index, len:m[0].length, url:entries[i].url};
+        }
+      }
+      if(!best) return;
+      var frag = document.createDocumentFragment();
+      if(best.index>0) frag.appendChild(document.createTextNode(text.slice(0,best.index)));
+      var a = document.createElement("a");
+      a.href = best.url; a.target = "_blank"; a.rel = "noopener noreferrer"; a.className = "lclink";
+      a.textContent = text.slice(best.index, best.index+best.len);
+      frag.appendChild(a);
+      var rest = document.createTextNode(text.slice(best.index+best.len));
+      frag.appendChild(rest);
+      textNode.parentNode.replaceChild(frag, textNode);
+      linkify(rest); // catch further matches in the remainder
+    }
+    function walk(node){
+      if(node.nodeType===1){
+        if(SKIP[node.tagName] || (node.classList && node.classList.contains("lclink"))) return;
+        var kids = Array.prototype.slice.call(node.childNodes);
+        for(var i=0;i<kids.length;i++) walk(kids[i]);
+      } else if(node.nodeType===3 && node.nodeValue.trim()){
+        linkify(node);
+      }
+    }
+    walk(document.querySelector(".wrap"));
   })();
 </script>
 </body>
