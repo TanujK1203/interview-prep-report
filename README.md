@@ -4,7 +4,7 @@ A data-driven analysis of **101 interview experiences across 32 companies** — 
 
 ## Read it
 
-**https://daddy-coder463.github.io/interview-prep-report/**
+**https://tanujk1203.github.io/interview-prep-report/**
 
 ## What's inside
 
@@ -15,4 +15,4 @@ A data-driven analysis of **101 interview experiences across 32 companies** — 
 - **Company-by-company deep dives** — real questions + selected-candidate tips for the 9 biggest recruiters
 - **A data-driven study plan** in priority order
 
-The report is aggregate and anonymized — no individual names or roll numbers. It pairs with the companion [DSA Pattern Tracker](https://daddy-coder463.github.io/dsa-pattern-tracker/).
+The report is aggregate and anonymized — no individual names or roll numbers. It pairs with the companion [DSA Pattern Tracker](https://tanujk1203.github.io/dsa-pattern-tracker/).
