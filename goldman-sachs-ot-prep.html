@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Goldman Sachs OT — The Everything-But-DSA Study Pack</title>
+<style>
+  :root{
+    --ink:#1a2233; --muted:#5c6a82; --faint:#8894a8; --line:#e2e7f0; --bg:#eef1f6; --surface:#ffffff;
+    --brand:#1f3d6b; --brand-2:#2a4f86; --accent:#d97a24; --accent-soft:#fbeada;
+    --hot:#c0392b; --hot-soft:#fbe9e6; --good:#1f8a5b; --good-soft:#e4f3ea;
+    --bar:#2a4f86; --bar-2:#d97a24;
+    --sans:"Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    --mono:"SFMono-Regular","SF Mono","JetBrains Mono","Cascadia Code",ui-monospace,Consolas,monospace;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --ink:#e7ecf4; --muted:#a3b0c6; --faint:#7c88a0; --line:#2b3446; --bg:#0f1420; --surface:#161d2c;
+      --brand:#7ea6de; --brand-2:#9cc0f0; --accent:#e79a4f; --accent-soft:#37281a;
+      --hot:#e8776a; --hot-soft:#3a211d; --good:#5cc191; --good-soft:#16301f;
+      --bar:#3f6bb0; --bar-2:#e79a4f;
+    }
+  }
+  :root[data-theme="dark"]{
+    --ink:#e7ecf4; --muted:#a3b0c6; --faint:#7c88a0; --line:#2b3446; --bg:#0f1420; --surface:#161d2c;
+    --brand:#7ea6de; --brand-2:#9cc0f0; --accent:#e79a4f; --accent-soft:#37281a;
+    --hot:#e8776a; --hot-soft:#3a211d; --good:#5cc191; --good-soft:#16301f;
+    --bar:#3f6bb0; --bar-2:#e79a4f;
+  }
+  :root[data-theme="light"]{
+    --ink:#1a2233; --muted:#5c6a82; --faint:#8894a8; --line:#e2e7f0; --bg:#eef1f6; --surface:#ffffff;
+    --brand:#1f3d6b; --brand-2:#2a4f86; --accent:#d97a24; --accent-soft:#fbeada;
+    --hot:#c0392b; --hot-soft:#fbe9e6; --good:#1f8a5b; --good-soft:#e4f3ea;
+    --bar:#2a4f86; --bar-2:#d97a24;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{font-family:var(--sans); color:var(--ink); background:var(--bg); line-height:1.62; font-size:16px; -webkit-font-smoothing:antialiased;}
+  .wrap{max-width:900px; margin:0 auto; padding:0 20px 80px;}
+
+  header.hero{background:linear-gradient(155deg,#22456f 0%, #17304f 100%); color:#fff; padding:44px 26px 34px; border-radius:0 0 18px 18px; box-shadow:0 10px 34px rgba(15,30,55,.22);}
+  .hero-inner{max-width:900px; margin:0 auto;}
+  .eyebrow{font-family:var(--mono); font-size:11px; letter-spacing:.2em; text-transform:uppercase; color:#e79a4f; font-weight:600; margin-bottom:10px;}
+  h1.title{font-size:32px; font-weight:800; letter-spacing:-.6px; margin:0 0 10px; line-height:1.1;}
+  .hero-sub{color:#b9c9df; font-size:15px; max-width:660px;}
+  .hero-stats{display:flex; gap:26px; flex-wrap:wrap; margin-top:24px;}
+  .hstat{min-width:78px;}
+  .hstat .n{font-family:var(--mono); font-size:24px; font-weight:700; color:#fff; line-height:1;}
+  .hstat .l{font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:#93a6c2; margin-top:6px;}
+
+  .note{background:var(--accent-soft); border:1px solid var(--line); border-left:4px solid var(--accent); border-radius:10px; padding:13px 16px; margin:22px 0; font-size:14px; color:var(--ink);}
+  .note b{color:var(--brand);}
+  .warn{background:var(--hot-soft); border:1px solid var(--line); border-left:4px solid var(--hot); border-radius:10px; padding:13px 16px; margin:18px 0; font-size:14px; color:var(--ink);}
+  .warn b{color:var(--hot);}
+  .win{background:var(--good-soft); border:1px solid var(--line); border-left:4px solid var(--good); border-radius:10px; padding:13px 16px; margin:18px 0; font-size:14px; color:var(--ink);}
+  .win b{color:var(--good);}
+
+  h2{font-size:23px; font-weight:800; letter-spacing:-.3px; margin:48px 0 6px; padding-top:18px; border-top:2px solid var(--line); color:var(--ink);}
+  h2 .kicker{display:block; font-family:var(--mono); font-size:11px; letter-spacing:.18em; text-transform:uppercase; color:var(--accent); font-weight:600; margin-bottom:4px;}
+  h3{font-size:18px; font-weight:700; margin:28px 0 8px; color:var(--ink); letter-spacing:-.2px;}
+  h4{font-size:15px; font-weight:700; margin:18px 0 6px; color:var(--brand);}
+  p{margin:10px 0;}
+  a{color:var(--brand-2); text-decoration:none; border-bottom:1px solid transparent;}
+  a:hover{border-bottom-color:var(--brand-2);}
+  strong{color:var(--ink);}
+  em{color:var(--muted);}
+  code{font-family:var(--mono); font-size:13px; background:var(--bg); border:1px solid var(--line); border-radius:4px; padding:1px 5px;}
+
+  .lead{font-size:17px; color:var(--muted);}
+  ul,ol{margin:10px 0; padding-left:22px;}
+  li{margin:5px 0;}
+
+  /* callout cards grid */
+  .tldr{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:18px 0;}
+  @media(max-width:640px){ .tldr{grid-template-columns:1fr;} }
+  .tcard{background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:15px 17px;}
+  .tcard .rank{font-family:var(--mono); font-size:11px; font-weight:700; color:var(--accent); letter-spacing:.08em;}
+  .tcard h4{margin:5px 0 4px; color:var(--ink); font-size:15.5px;}
+  .tcard p{margin:0; font-size:14px; color:var(--muted);}
+
+  /* bar chart */
+  .chart{background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:20px 20px 14px; margin:16px 0;}
+  .chart-title{font-size:13px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.08em; margin-bottom:16px;}
+  .brow{display:grid; grid-template-columns:170px 1fr 92px; align-items:center; gap:10px; margin:7px 0; font-size:13.5px;}
+  @media(max-width:560px){ .brow{grid-template-columns:120px 1fr 64px;} }
+  .brow .lbl{text-align:right; color:var(--ink); font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .btrack{background:var(--bg); border-radius:5px; height:20px; overflow:hidden; position:relative;}
+  .bfill{height:100%; border-radius:5px; background:var(--bar); transition:width .5s;}
+  .bfill.fund{background:var(--bar-2);}
+  .brow .val{font-family:var(--mono); font-size:11px; color:var(--muted); text-align:left;}
+
+  /* tables */
+  .tbl-scroll{overflow-x:auto; margin:14px 0; border:1px solid var(--line); border-radius:12px;}
+  table{border-collapse:collapse; width:100%; font-size:13.5px; min-width:520px;}
+  th,td{text-align:left; padding:10px 13px; border-bottom:1px solid var(--line); vertical-align:top;}
+  th{background:var(--bg); font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); font-weight:700;}
+  tr:last-child td{border-bottom:none;}
+  td.num,th.num{font-family:var(--mono); text-align:right;}
+  .hot-cell{color:var(--hot); font-weight:700;}
+  .ok-cell{color:var(--good); font-weight:700;}
+
+  /* Q&A bank */
+  .qbank{list-style:none; padding:0; margin:14px 0;}
+  .qbank>li{background:var(--surface); border:1px solid var(--line); border-left:3px solid var(--brand-2); border-radius:10px; padding:12px 15px; margin:10px 0;}
+  .qbank .q{font-weight:700; color:var(--ink); font-size:14.5px;}
+  .qbank .a{font-size:14px; color:var(--muted); margin-top:5px;}
+  .qbank .a b, .qbank .a strong{color:var(--ink);}
+  .qbank .qn{font-family:var(--mono); font-size:11px; color:var(--accent); font-weight:700; margin-right:6px;}
+
+  /* code block */
+  .codeblock{background:#0f1626; border:1px solid var(--line); border-radius:10px; padding:12px 14px; margin:12px 0; overflow-x:auto;}
+  .codeblock pre{margin:0; font-family:var(--mono); font-size:12.5px; line-height:1.55; color:#d7e0f2; white-space:pre;}
+  @media (prefers-color-scheme: light){ .codeblock{background:#0f1626;} }
+
+  /* formula callout */
+  .formula{background:var(--bg); border:1px solid var(--line); border-left:4px solid var(--accent); border-radius:10px; padding:11px 15px; margin:12px 0; font-family:var(--mono); font-size:13px; color:var(--ink); overflow-x:auto;}
+
+  /* concept map chips */
+  .chips{display:flex; flex-wrap:wrap; gap:7px; margin:12px 0;}
+  .chip{font-family:var(--mono); font-size:11.5px; font-weight:600; border-radius:6px; padding:4px 10px; border:1px solid var(--line); color:var(--muted); background:var(--surface);}
+  .chip.k{background:var(--accent-soft); color:var(--brand); border-color:transparent;}
+
+  /* definition card */
+  .dcard{background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:16px 18px; margin:14px 0;}
+  .dcard h4{margin:0 0 8px;}
+
+  /* section intro list */
+  .q-list{list-style:none; padding:0; margin:8px 0;}
+  .q-list li{padding:6px 0 6px 24px; position:relative; font-size:14px; border-bottom:1px dashed var(--line);}
+  .q-list li:last-child{border-bottom:none;}
+  .q-list li::before{content:"▸"; position:absolute; left:4px; color:var(--accent); font-size:12px; top:7px;}
+
+  .tipbox{background:var(--bg); border-radius:9px; padding:11px 14px; margin-top:12px; font-size:13.5px; color:var(--muted); font-style:italic; border-left:3px solid var(--accent);}
+  .tipbox b{font-style:normal; color:var(--brand);}
+
+  .studystep{display:flex; gap:14px; align-items:flex-start; background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:14px 18px; margin:10px 0;}
+  .studystep .sn{font-family:var(--mono); font-weight:700; font-size:15px; color:#fff; background:var(--brand); border-radius:8px; padding:4px 9px; flex-shrink:0; min-width:64px; text-align:center;}
+  .studystep .st{flex:1;}
+  .studystep h4{margin:0 0 3px;}
+  .studystep p{margin:0; font-size:14px; color:var(--muted);}
+
+  .foot{margin-top:44px; padding-top:18px; border-top:2px solid var(--line); color:var(--faint); font-size:12.5px; text-align:center;}
+  .toc{background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:16px 20px; margin:22px 0; font-size:14px;}
+  .toc-title{font-family:var(--mono); font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); margin-bottom:8px;}
+  .toc ol{margin:0; padding-left:20px; columns:2;}
+  @media(max-width:560px){ .toc ol{columns:1;} }
+  .toc a{color:var(--ink);}
+  .backlink{font-family:var(--mono); font-size:12px; color:var(--faint);}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="eyebrow">Goldman Sachs · HackerRank OT · Non-DSA Study Pack</div>
+    <h1 class="title">Everything But the Coding</h1>
+    <div class="hero-sub">A curated, exam-focused study pack for every part of the Goldman Sachs online test that <em>isn't</em> a DSA problem — the GenAI/LLM MCQ block, core CS theory, the quant section, and the written-behavioral answers. Built to be read once cover-to-cover, then skimmed the night before.</div>
+    <div class="hero-stats">
+      <div class="hstat"><div class="n">6</div><div class="l">Domains</div></div>
+      <div class="hstat"><div class="n">GenAI</div><div class="l">The new block</div></div>
+      <div class="hstat"><div class="n">160+</div><div class="l">Q&amp;A + facts</div></div>
+      <div class="hstat"><div class="n">+5/−2</div><div class="l">Marking model</div></div>
+      <div class="hstat"><div class="n">STAR</div><div class="l">Written answers</div></div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <p class="backlink"><a href="./index.html">&larr; Back to the NITW placement report</a></p>
+
+  <div class="note">
+    <b>Scope.</b> This pack deliberately <b>excludes the DSA coding problems</b> — those are already covered in your reverse-engineering doc and the <a href="https://tanujk1203.github.io/dsa-pattern-tracker/">DSA Pattern Tracker</a>. Everything here is the <em>other</em> half of the OT: the multiple-choice sections (GenAI, core CS, quantitative, logical) and the two written subjective answers. On a sectioned Goldman test these are worth as much as the coding — and they are far cheaper marks per minute, because they reward recall, not invention.
+  </div>
+
+  <div class="toc">
+    <div class="toc-title">Contents</div>
+    <ol>
+      <li><a href="#map">How the non-DSA OT is built</a></li>
+      <li><a href="#genai">GenAI &amp; LLMs — the new block</a></li>
+      <li><a href="#os">Operating Systems</a></li>
+      <li><a href="#dbms">DBMS &amp; SQL</a></li>
+      <li><a href="#cn">Computer Networks</a></li>
+      <li><a href="#oop">OOP &amp; Java</a></li>
+      <li><a href="#theory">Complexity &amp; DS theory (non-coding)</a></li>
+      <li><a href="#quant">Quantitative &amp; Math</a></li>
+      <li><a href="#apt">Logical &amp; Aptitude reasoning</a></li>
+      <li><a href="#written">The written / subjective section</a></li>
+      <li><a href="#craft">MCQ exam-craft &amp; negative marking</a></li>
+      <li><a href="#plan">A non-DSA study plan</a></li>
+      <li><a href="#sources">Sources &amp; method</a></li>
+    </ol>
+  </div>
+
+  <!-- ============ 1. MAP ============ -->
+  <h2 id="map"><span class="kicker">Orientation</span>How the non-DSA OT is built</h2>
+  <p class="lead">Goldman's engineering OT runs on HackerRank and comes in two shapes. Know which one you're sitting <em>before</em> you plan your minutes.</p>
+
+  <div class="tldr">
+    <div class="tcard">
+      <div class="rank">Format A · Global</div>
+      <h4>Programming, or Programming + Math</h4>
+      <p>You choose: a ~120-min coding-only test, or coding plus a ~60-min math block (calculus, statistics, linear algebra, probability). Languages: C, C++, Java 7/8, JavaScript, Python 2/3, Scala.</p>
+    </div>
+    <div class="tcard">
+      <div class="rank">Format B · India campus</div>
+      <h4>Five sectioned rounds, ~135 min</h4>
+      <p>2 programming (30 min) · <strong>CS-fundamentals MCQs</strong> (~20 min) · <strong>quantitative MCQs</strong> (~25 min) · 1 advanced coding (45 min) · <strong>2 subjective written</strong> (15 min). Often <strong>+5 correct / −2 wrong</strong>.</p>
+    </div>
+    <div class="tcard">
+      <div class="rank">Possible pre-round</div>
+      <h4>Pure aptitude battery</h4>
+      <p>Some Indian cycles add 66 questions / 90 min across numerical computation, numerical reasoning, comprehension, abstract, diagrammatic and logical reasoning before the tech test.</p>
+    </div>
+    <div class="tcard">
+      <div class="rank">The 2026 wrinkle</div>
+      <h4>A GenAI / LLM MCQ block</h4>
+      <p>Recent candidates report MCQs on <strong>prompt engineering, RAG, and agentic AI / MCP</strong> mixed into the CS-fundamentals round. This is the newest and least-prepared-for section — and the biggest edge you can build.</p>
+    </div>
+  </div>
+
+  <h3>The non-DSA sections, and what they reward</h3>
+  <div class="tbl-scroll">
+  <table>
+    <thead><tr><th>Section</th><th>Typical shape</th><th>What it actually tests</th><th>Marks/min</th></tr></thead>
+    <tbody>
+      <tr><td><strong>GenAI / LLM MCQs</strong></td><td>~5–10 MCQ</td><td>Definitions and distinctions: temperature vs top-p, RAG vs fine-tuning, MCP primitives, ReAct. Pure recall.</td><td class="ok-cell">Very high</td></tr>
+      <tr><td><strong>CS fundamentals MCQs</strong></td><td>~7 MCQ, ~20 min</td><td>OS (scheduling, paging, deadlock), DBMS/SQL, complexity, OOP/Java trivia, output prediction.</td><td class="ok-cell">Very high</td></tr>
+      <tr><td><strong>Quantitative MCQs</strong></td><td>~8–11 MCQ, ~25 min</td><td>Probability, combinatorics, number theory, algebra; India campus skews JEE-hard. Speed matters.</td><td>Medium</td></tr>
+      <tr><td><strong>Subjective written</strong></td><td>2 paragraphs, ≤200 words, ~15 min</td><td>Value-based behavioural answers. Written STAR. Easy to under-prepare.</td><td class="ok-cell">High</td></tr>
+      <tr><td><strong>Aptitude / logical</strong> (pre-round)</td><td>66 Q / 90 min</td><td>Numerical, abstract, diagrammatic, verbal reasoning. Only some cycles.</td><td>Medium</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="win">
+    <b>The strategic point.</b> A single hard DSA problem can eat 45 minutes for 0 or partial marks. The GenAI and CS-fundamentals MCQs are recall you can bank in under a minute each. On a sectioned test with negative marking, <b>the non-DSA sections are where the reliable marks live</b> — which is exactly why this pack exists. Clear them fast and clean, and you buy time and a safety margin for the code.
+  </div>
+
+  <div class="note">
+    <b>The rules, so nothing surprises you.</b> The OT is proctored (camera + tab/focus tracking on many sittings). Goldman explicitly prohibits external help — no ChatGPT, no search engines, no second monitor. You get a sample test and a best-practices sheet after applying, and (for eng) optional HackerRank prep sessions run by GS engineers. Expect an update from campus recruiting within ~3 weeks.
+  </div>
+
+  <!-- ============ 2. GENAI ============ -->
+  <h2 id="genai"><span class="kicker">Domain 1 · highest edge</span>GenAI &amp; LLMs — the new block</h2>
+  <p class="lead">This is the section most candidates walk in cold on. It is almost entirely definitional — if you can state the distinction crisply, you get the mark. Read this whole domain; it is the single best hours-to-marks trade in the pack.</p>
+
+  <div class="chart">
+    <div class="chart-title">Relative emphasis in reported GenAI MCQs</div>
+    <div class="brow"><div class="lbl">Prompt engineering</div><div class="btrack"><div class="bfill fund" style="width:100%"></div></div><div class="val">very high</div></div>
+    <div class="brow"><div class="lbl">RAG</div><div class="btrack"><div class="bfill fund" style="width:96%"></div></div><div class="val">very high</div></div>
+    <div class="brow"><div class="lbl">Agents / MCP</div><div class="btrack"><div class="bfill fund" style="width:88%"></div></div><div class="val">high</div></div>
+    <div class="brow"><div class="lbl">Decoding params</div><div class="btrack"><div class="bfill" style="width:70%"></div></div><div class="val">high</div></div>
+    <div class="brow"><div class="lbl">Fine-tuning / PEFT</div><div class="btrack"><div class="bfill" style="width:58%"></div></div><div class="val">medium</div></div>
+    <div class="brow"><div class="lbl">Transformer basics</div><div class="btrack"><div class="bfill" style="width:48%"></div></div><div class="val">medium</div></div>
+    <div class="brow"><div class="lbl">Classic ML</div><div class="btrack"><div class="bfill" style="width:40%"></div></div><div class="val">medium</div></div>
+    <div class="brow"><div class="lbl">Eval / safety</div><div class="btrack"><div class="bfill" style="width:34%"></div></div><div class="val">lower</div></div>
+  </div>
+
+  <h3>2.1 &nbsp;LLM foundations &amp; decoding</h3>
+  <p>You don't need to derive attention. You need to answer "what does <em>this knob</em> do" and "what is <em>this word</em>." Learn these cold.</p>
+
+  <div class="dcard">
+    <h4>The transformer, in five sentences you can repeat</h4>
+    <ul>
+      <li><strong>Tokenization</strong> splits text into sub-word tokens (BPE / WordPiece / SentencePiece); each token maps to an <strong>embedding</strong> (a learned vector).</li>
+      <li><strong>Self-attention</strong> lets every token weigh every other token via <strong>Query·Key</strong> similarity, then mixes their <strong>Values</strong> — this is how context flows.</li>
+      <li><strong>Positional encoding</strong> injects word order, because attention itself is order-agnostic.</li>
+      <li>Three architectures: <strong>encoder-only</strong> (BERT — understanding/classification), <strong>decoder-only</strong> (GPT/Llama/Claude — generation), <strong>encoder-decoder</strong> (T5 — translation/seq2seq).</li>
+      <li>The <strong>context window</strong> is the max tokens in + out the model can attend to at once; attention cost grows ~quadratically with it.</li>
+    </ul>
+  </div>
+
+  <h4>Decoding parameters — the most-asked LLM MCQ family</h4>
+  <div class="tbl-scroll">
+  <table>
+    <thead><tr><th>Knob</th><th>What it controls</th><th>The exam trap</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Temperature</strong></td><td>Flattens (high) or sharpens (low) the probability distribution before sampling.</td><td><strong>Temperature → 0 makes output deterministic</strong> (greedy/argmax). Top-p/top-k alone do <em>not</em>.</td></tr>
+      <tr><td><strong>Top-k</strong></td><td>Sample only from the <em>k</em> highest-probability tokens.</td><td>Fixes the <em>count</em> of candidates.</td></tr>
+      <tr><td><strong>Top-p (nucleus)</strong></td><td>Sample from the smallest set whose cumulative probability ≥ <em>p</em>.</td><td>Fixes the probability <em>mass</em>, not the count. This top-k vs top-p distinction <em>is</em> the question.</td></tr>
+      <tr><td><strong>Max tokens</strong></td><td>Hard cap on output length.</td><td>Truncation ≠ the model "finishing."</td></tr>
+      <tr><td><strong>Frequency / presence penalty</strong></td><td>Discourage repeating tokens (freq) or reusing any seen token (presence).</td><td>Used to reduce loops/repetition.</td></tr>
+      <tr><td><strong>Greedy vs beam search</strong></td><td>Greedy picks the top token each step; beam keeps <em>b</em> partial sequences.</td><td>Beam ≠ sampling; it's deterministic search for higher-likelihood sequences.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>2.2 &nbsp;Prompt engineering</h3>
+  <div class="chips">
+    <span class="chip k">zero-shot</span><span class="chip k">few-shot</span><span class="chip k">chain-of-thought</span><span class="chip">self-consistency</span><span class="chip">ReAct</span><span class="chip">tree-of-thoughts</span><span class="chip">role/persona</span><span class="chip">delimiters</span><span class="chip">structured output</span><span class="chip">prompt chaining</span><span class="chip">in-context learning</span><span class="chip">prompt injection</span>
+  </div>
+  <ul>
+    <li><strong>Zero-shot</strong> — instruction only, no examples. <strong>Few-shot</strong> — a handful of input→output demonstrations in the prompt.</li>
+    <li><strong>Few-shot works via in-context learning</strong> — the model conditions on the demonstrations. <strong>No weights are updated.</strong> The "it fine-tunes the model" option is the classic distractor.</li>
+    <li><strong>Chain-of-thought (CoT)</strong> — asking for step-by-step reasoning. "Let's think step by step" is <strong>zero-shot CoT</strong>.</li>
+    <li><strong>Self-consistency</strong> — sample <em>several</em> CoT chains at non-zero temperature and majority-vote the final answer. It is not "make the chain longer."</li>
+    <li><strong>ReAct</strong> — interleave <strong>Reasoning</strong> and <strong>Acting</strong> (tool calls): Thought → Action → Observation → repeat.</li>
+    <li><strong>Tree of Thoughts</strong> — explore/branch multiple reasoning paths and search over them.</li>
+    <li><strong>Structured output</strong> — for strict JSON, use constrained/structured decoding or an explicit schema + "output JSON only, no prose." Raising temperature is the <em>wrong</em> fix.</li>
+    <li><strong>Lost in the middle</strong> — models weight the <em>start</em> and <em>end</em> of a long context most; put the critical instruction there.</li>
+  </ul>
+
+  <ol class="qbank">
+    <li><div class="q"><span class="qn">Q</span>Which single parameter set to 0 makes generation effectively deterministic?</div><div class="a"><strong>Temperature.</strong> It collapses sampling to greedy/argmax decoding.</div></li>
+    <li><div class="q"><span class="qn">Q</span>Self-consistency improves chain-of-thought by —</div><div class="a">sampling multiple independent reasoning chains and taking the <strong>majority answer</strong>. Not by lengthening a single chain.</div></li>
+    <li><div class="q"><span class="qn">Q</span>Few-shot prompting updates the model's weights. True/False?</div><div class="a"><strong>False.</strong> It is in-context learning — conditioning on examples at inference time only.</div></li>
+    <li><div class="q"><span class="qn">Q</span>You need strictly parseable JSON. Best lever?</div><div class="a">A schema + explicit "JSON only, no markdown fences" instruction, or constrained decoding. <strong>Not</strong> higher temperature.</div></li>
+  </ol>
+
+  <h3>2.3 &nbsp;Retrieval-Augmented Generation (RAG)</h3>
+  <p><strong>The pipeline, memorised:</strong> chunk → embed → index in a vector store → retrieve top-<em>k</em> by similarity → (optionally rerank) → stuff into the prompt → generate.</p>
+  <div class="chips">
+    <span class="chip k">chunking + overlap</span><span class="chip k">embeddings</span><span class="chip">cosine / dot / L2</span><span class="chip k">vector store</span><span class="chip">HNSW / IVF / PQ</span><span class="chip">hybrid (BM25+dense)</span><span class="chip">RRF</span><span class="chip">cross-encoder rerank</span><span class="chip">MMR</span><span class="chip">HyDE</span><span class="chip">metadata filter</span>
+  </div>
+  <div class="tbl-scroll">
+  <table>
+    <thead><tr><th>Concept</th><th>What to know for the MCQ</th></tr></thead>
+    <tbody>
+      <tr><td><strong>RAG vs fine-tuning</strong></td><td>RAG supplies <em>facts</em> and can be updated without retraining and can cite sources; fine-tuning teaches <em>style/format/behaviour</em>. Updatable knowledge → RAG.</td></tr>
+      <tr><td><strong>Chunk size</strong></td><td>Too large → diluted embeddings (one vector averaging many topics), worse precision. Too small → lost context, dangling references. Overlap preserves continuity across boundaries.</td></tr>
+      <tr><td><strong>Similarity metric</strong></td><td>Cosine (angle, length-invariant) is default for text; dot product; L2 distance. Normalised vectors make cosine and dot equivalent.</td></tr>
+      <tr><td><strong>ANN indexes</strong></td><td><strong>HNSW</strong> = graph-based approximate NN; <strong>IVF</strong> = inverted-file clustering; <strong>PQ</strong> = product quantization (compression). "Approximate" trades exact recall for speed.</td></tr>
+      <tr><td><strong>Hybrid search</strong></td><td>Combine sparse <strong>BM25</strong> (keyword) + dense (semantic), fused with <strong>Reciprocal Rank Fusion (RRF)</strong>. Beats either alone.</td></tr>
+      <tr><td><strong>Reranking</strong></td><td>A <strong>cross-encoder</strong> jointly encodes query+doc → very accurate but <em>O(N)</em> per query, so it's applied only to the top-<em>k</em> from the fast retriever.</td></tr>
+      <tr><td><strong>Still hallucinating</strong></td><td>Instruct "answer only from context, else say I don't know" + require citations. Raising <em>k</em> usually makes it <em>worse</em> (more distractors).</td></tr>
+      <tr><td><strong>Evaluation</strong></td><td><strong>Faithfulness/groundedness</strong> = answer supported by context. <strong>Context precision/recall</strong> = retriever quality. <strong>Answer relevance</strong> = topical fit. (RAGAS framework.)</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <ol class="qbank">
+    <li><div class="q"><span class="qn">Q</span>Primary benefit of RAG over fine-tuning for a company knowledge base?</div><div class="a">Knowledge updates without retraining, and answers can <strong>cite sources</strong>.</div></li>
+    <li><div class="q"><span class="qn">Q</span>Why use a cross-encoder for reranking rather than retrieval?</div><div class="a">It's far more accurate but <strong>O(N) per query</strong> — infeasible over millions of docs, fine over the top ~50.</div></li>
+    <li><div class="q"><span class="qn">Q</span>HNSW is —</div><div class="a">an <strong>approximate</strong> nearest-neighbour graph index (speed for a little recall).</div></li>
+    <li><div class="q"><span class="qn">Q</span>Which metric measures whether the answer is supported by retrieved context?</div><div class="a"><strong>Faithfulness / groundedness.</strong></div></li>
+  </ol>
+
+  <h3>2.4 &nbsp;Agentic AI &amp; MCP</h3>
+  <p><strong>Agent concepts:</strong> tool use / function calling · the ReAct loop (Thought → Action → Observation) · planner–executor · reflection/self-critique · short-term (context) vs long-term (vector/DB) memory · multi-agent orchestration · human-in-the-loop gates · guardrails · the core risk (compounding errors over long horizons, and prompt injection through tool output).</p>
+
+  <div class="warn">
+    <b>Function calling — the trick question.</b> When a model "calls a function," it only <b>emits a structured request</b> (function name + arguments). <b>The model does not execute anything.</b> The host application runs the tool and returns the result. Any option claiming the model itself runs the code is wrong.
+  </div>
+
+  <h4>Model Context Protocol (MCP) — learn this table verbatim</h4>
+  <div class="tbl-scroll">
+  <table>
+    <tbody>
+      <tr><td><strong>What</strong></td><td>An <strong>open standard</strong> for connecting LLM apps to external tools and data.</td></tr>
+      <tr><td><strong>Who / when</strong></td><td>Introduced by <strong>Anthropic</strong>, open-sourced <strong>November 2024</strong>.</td></tr>
+      <tr><td><strong>Problem solved</strong></td><td>The <strong>M×N integration problem</strong> — M apps × N tools becomes M+N.</td></tr>
+      <tr><td><strong>Wire format</strong></td><td><strong>JSON-RPC 2.0</strong>.</td></tr>
+      <tr><td><strong>Architecture</strong></td><td><strong>Host</strong> (the app) contains <strong>Clients</strong>; each Client holds a 1:1 connection to a <strong>Server</strong>.</td></tr>
+      <tr><td><strong>Transports</strong></td><td><strong>stdio</strong> (local subprocess) and <strong>Streamable HTTP</strong> (remote; superseded the older HTTP+SSE transport).</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h4>The three server primitives (the most likely MCP MCQ)</h4>
+  <div class="tbl-scroll">
+  <table>
+    <thead><tr><th>Primitive</th><th>Controlled by</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Tools</strong></td><td class="hot-cell">Model-controlled</td><td>Executable functions the LLM decides to invoke.</td></tr>
+      <tr><td><strong>Resources</strong></td><td>Application-controlled</td><td>Read-only contextual data (files, DB rows) the host attaches.</td></tr>
+      <tr><td><strong>Prompts</strong></td><td>User-controlled</td><td>Reusable templates the user explicitly triggers (e.g. slash commands).</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>Plus two client-side capabilities: <strong>Sampling</strong> (a server asks the <em>client</em> to run an LLM completion — keeps the API key with the client) and <strong>Roots</strong> (the client tells the server which filesystem/URI boundaries it may touch).</p>
+
+  <ol class="qbank">
+    <li><div class="q"><span class="qn">Q</span>MCP is best described as —</div><div class="a">an <strong>open protocol standardising how apps provide context and tools to LLMs.</strong> Not a model, not a vector DB.</div></li>
+    <li><div class="q"><span class="qn">Q</span>Which MCP primitive is model-controlled?</div><div class="a"><strong>Tools.</strong></div></li>
+    <li><div class="q"><span class="qn">Q</span>In ReAct, what follows an Action?</div><div class="a">An <strong>Observation</strong> (the tool result), which feeds the next Thought.</div></li>
+    <li><div class="q"><span class="qn">Q</span>Biggest security concern for an agent that reads web content and calls tools?</div><div class="a"><strong>Indirect prompt injection</strong> — instructions hidden in retrieved content being executed as if from the user.</div></li>
+  </ol>
+
+  <h3>2.5 &nbsp;Fine-tuning &amp; adaptation</h3>
+  <div class="tbl-scroll">
+  <table>
+    <thead><tr><th>Method</th><th>One-line definition</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Full fine-tuning</strong></td><td>Update <em>all</em> weights on task data. Powerful, expensive, risks catastrophic forgetting.</td></tr>
+      <tr><td><strong>PEFT</strong></td><td>Parameter-Efficient Fine-Tuning — update a tiny fraction of parameters. Umbrella term.</td></tr>
+      <tr><td><strong>LoRA</strong></td><td>Freeze base weights; train small low-rank adapter matrices. Cheap, mergeable.</td></tr>
+      <tr><td><strong>QLoRA</strong></td><td>LoRA on a 4-bit quantized base — fine-tune big models on one GPU.</td></tr>
+      <tr><td><strong>Prompt / prefix tuning</strong></td><td>Learn soft "virtual token" vectors; keep the model frozen.</td></tr>
+      <tr><td><strong>Instruction tuning</strong></td><td>Supervised fine-tuning on (instruction, response) pairs → follows instructions.</td></tr>
+      <tr><td><strong>RLHF</strong></td><td>SFT → train a <strong>reward model</strong> on human preferences → optimise policy with PPO. Aligns tone/helpfulness/safety.</td></tr>
+      <tr><td><strong>DPO</strong></td><td>Direct Preference Optimization — aligns directly from preference pairs, no separate reward model / RL loop.</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="tipbox"><b>The decision question they love:</b> "New facts change weekly" → <b>RAG</b>. "Model must always answer in our JSON schema / house style" → <b>fine-tuning</b>. "Model won't follow instructions or is unsafe" → <b>instruction tuning / RLHF</b>. "Fine-tune a 70B model on one GPU" → <b>QLoRA</b>.</div>
+
+  <h3>2.6 &nbsp;Evaluation, safety &amp; the words they'll test</h3>
+  <ul>
+    <li><strong>Hallucination</strong> — fluent output that is factually wrong/unsupported. Mitigate with grounding (RAG), citations, "say I don't know."</li>
+    <li><strong>Grounding</strong> — tying output to a verifiable source.</li>
+    <li><strong>Guardrails</strong> — input/output filters (PII, toxicity, jailbreak, schema).</li>
+    <li><strong>Prompt injection</strong> — <em>direct</em> (user overrides system prompt) vs <em>indirect</em> (malicious instructions hidden in fetched data/tool output).</li>
+    <li><strong>Perplexity</strong> — how "surprised" a language model is; lower = better fit. <strong>BLEU/ROUGE</strong> — n-gram overlap for translation/summarisation. <strong>F1</strong> — harmonic mean of precision &amp; recall.</li>
+    <li><strong>Context window vs parameters</strong> — window = how much it can read at once; parameters = model size. Different axes.</li>
+    <li><strong>Embeddings ≠ fine-tuning</strong> — embeddings are vector representations for retrieval/similarity, produced by a (usually separate, smaller) model.</li>
+  </ul>
+
+  <h3>2.7 &nbsp;Classic ML you still need</h3>
+  <ol class="qbank">
+    <li><div class="q"><span class="qn">Q</span>Bias–variance tradeoff?</div><div class="a">High bias = underfit (too simple); high variance = overfit (memorises noise). Total error = bias² + variance + irreducible noise.</div></li>
+    <li><div class="q"><span class="qn">Q</span>How do L1 and L2 regularization differ?</div><div class="a"><strong>L1 (Lasso)</strong> drives weights to exactly 0 → feature selection/sparsity. <strong>L2 (Ridge)</strong> shrinks weights smoothly, none to 0.</div></li>
+    <li><div class="q"><span class="qn">Q</span>Precision vs recall?</div><div class="a">Precision = TP/(TP+FP) — of predicted positives, how many right. Recall = TP/(TP+FN) — of actual positives, how many caught. F1 balances them.</div></li>
+    <li><div class="q"><span class="qn">Q</span>Bagging vs boosting?</div><div class="a"><strong>Bagging</strong> (Random Forest) trains models in parallel on bootstraps → reduces variance. <strong>Boosting</strong> (XGBoost/AdaBoost) trains sequentially, each fixing the last's errors → reduces bias.</div></li>
+    <li><div class="q"><span class="qn">Q</span>Supervised vs unsupervised vs reinforcement?</div><div class="a">Labelled data → supervised (classification/regression); no labels → unsupervised (clustering/PCA); reward signal → RL.</div></li>
+    <li><div class="q"><span class="qn">Q</span>Why is accuracy misleading on imbalanced data?</div><div class="a">A 99%-negative dataset gets 99% accuracy by always predicting negative. Use precision/recall/F1, ROC-AUC, or PR-AUC.</div></li>
+    <li><div class="q"><span class="qn">Q</span>What does PCA do?</div><div class="a">Linear dimensionality reduction — projects onto directions of maximum variance (top eigenvectors of the covariance matrix).</div></li>
+    <li><div class="q"><span class="qn">Q</span>Gradient descent vs SGD?</div><div class="a">GD uses the whole dataset per step; SGD/mini-batch uses samples → faster, noisier, escapes some local minima. Learning rate too high → diverge; too low → crawl.</div></li>
+  </ol>
+
+  <!-- ============ 3. OS ============ -->
+  <h2 id="os"><span class="kicker">Domain 2 · CS fundamentals</span>Operating Systems</h2>
+  <p class="lead">OS shows up as MCQs (scheduling numbers, paging, deadlock conditions) and quick subjective answers. Learn the definitions, then the three or four numeric procedures they can actually make you compute.</p>
+
+  <div class="chips">
+    <span class="chip k">process vs thread</span><span class="chip k">scheduling</span><span class="chip k">deadlock</span><span class="chip k">paging</span><span class="chip">synchronization</span><span class="chip">virtual memory</span><span class="chip">page replacement</span><span class="chip">context switch</span>
+  </div>
+
+  <ol class="qbank">
+    <li><div class="q"><span class="qn">1</span>Process vs thread?</div><div class="a">Process = own address space + PCB, expensive to switch. Threads share code/data/heap/files but keep a private stack, registers, PC. Threads = cheaper context switch, shared memory (needs synchronization).</div></li>
+    <li><div class="q"><span class="qn">2</span>Four necessary conditions for deadlock?</div><div class="a"><strong>Mutual exclusion, hold-and-wait, no preemption, circular wait.</strong> Break any one → no deadlock.</div></li>
+    <li><div class="q"><span class="qn">3</span>Prevention vs avoidance vs detection?</div><div class="a">Prevention = structurally negate a condition. Avoidance = <strong>Banker's algorithm</strong> (needs max claims upfront). Detection = allow it, run wait-for-graph cycle check, recover.</div></li>
+    <li><div class="q"><span class="qn">4</span>Which scheduler minimises average waiting time?</div><div class="a"><strong>SJF</strong> — provably optimal, but needs unknowable burst times and can starve long jobs. Preemptive SJF = <strong>SRTF</strong> (Shortest Remaining Time First).</div></li>
+    <li><div class="q"><span class="qn">5</span>Convoy effect?</div><div class="a">In FCFS, one long CPU-bound job makes many short jobs wait → poor average wait/throughput.</div></li>
+    <li><div class="q"><span class="qn">6</span>Round Robin — what does the quantum control?</div><div class="a">Too large → degenerates to FCFS. Too small → context-switch overhead dominates. Target: quantum ≫ switch time.</div></li>
+    <li><div class="q"><span class="qn">7</span>Mutex vs semaphore?</div><div class="a">A <strong>mutex</strong> has ownership (only the locker unlocks), supports priority inheritance. A <strong>binary semaphore</strong> is a signal with no ownership — any thread may signal it. Counting semaphore tracks <em>N</em> units.</div></li>
+    <li><div class="q"><span class="qn">8</span>Internal vs external fragmentation?</div><div class="a">Internal = wasted space <em>inside</em> an allocated block (paging, fixed blocks). External = free space exists but non-contiguous (segmentation). <strong>Paging eliminates external fragmentation.</strong></div></li>
+    <li><div class="q"><span class="qn">9</span>What's a TLB?</div><div class="a">A cache of page-table entries. Effective access time (single-level) ≈ <code>h·(TLB+mem) + (1−h)·(TLB+2·mem)</code>.</div></li>
+    <li><div class="q"><span class="qn">10</span>Belady's anomaly — who suffers it?</div><div class="a"><strong>FIFO</strong> (more frames → more faults, possibly). Stack algorithms (LRU, Optimal) cannot exhibit it.</div></li>
+    <li><div class="q"><span class="qn">11</span>Thrashing — cause &amp; fix?</div><div class="a">Degree of multiprogramming too high → all time spent paging. Fix: working-set model or page-fault-frequency control; reduce multiprogramming.</div></li>
+    <li><div class="q"><span class="qn">12</span><code>fork()</code> returns what?</div><div class="a"><strong>0</strong> in child, <strong>child PID</strong> in parent, <strong>−1</strong> on failure. <em>n</em> consecutive forks → 2ⁿ processes.</div></li>
+    <li><div class="q"><span class="qn">13</span>Zombie vs orphan?</div><div class="a">Zombie = terminated but parent hasn't <code>wait()</code>ed (PCB lingers). Orphan = parent died first → re-parented to init/systemd.</div></li>
+    <li><div class="q"><span class="qn">14</span>Producer–consumer — the three semaphores?</div><div class="a"><code>mutex</code> (binary), <code>empty</code> (init N), <code>full</code> (init 0). Wait on empty/full <em>before</em> mutex, or you deadlock.</div></li>
+    <li><div class="q"><span class="qn">15</span>Copy-on-write?</div><div class="a"><code>fork()</code> shares pages read-only; first write faults and copies just that page. Makes fork+exec cheap.</div></li>
+    <li><div class="q"><span class="qn">16</span>Priority inversion &amp; fix?</div><div class="a">High-priority task waits on a lock held by a low-priority task preempted by a medium one. Fix: <strong>priority inheritance</strong>.</div></li>
+  </ol>
+  <div class="tipbox"><b>Numeric drills to be able to do in your head:</b> Gantt charts + average waiting/turnaround time for FCFS / SJF / SRTF / RR; page-fault counts for FIFO / LRU / Optimal on a reference string; effective access time with a TLB hit ratio; safe-state check with the Banker's algorithm.</div>
+
+  <!-- ============ 4. DBMS ============ -->
+  <h2 id="dbms"><span class="kicker">Domain 2 · CS fundamentals</span>DBMS &amp; SQL</h2>
+  <p class="lead">On the NITW corpus, DBMS/SQL is the single most-asked topic across all companies — more than any DSA pattern. Goldman is no exception. Normalization, transactions/isolation, indexing, and 4–5 SQL write-outs are the reliable marks.</p>
+
+  <div class="chips">
+    <span class="chip k">ACID</span><span class="chip k">normalization</span><span class="chip k">isolation levels</span><span class="chip k">indexing</span><span class="chip">joins</span><span class="chip">2PL</span><span class="chip">window functions</span><span class="chip">B+ tree</span>
+  </div>
+
+  <ol class="qbank">
+    <li><div class="q"><span class="qn">1</span>ACID?</div><div class="a"><strong>A</strong>tomicity (all-or-nothing), <strong>C</strong>onsistency (constraints preserved), <strong>I</strong>solation (concurrent ≡ some serial order), <strong>D</strong>urability (committed survives crash — via Write-Ahead Logging).</div></li>
+    <li><div class="q"><span class="qn">2</span>1NF → 2NF → 3NF → BCNF?</div><div class="a">1NF: atomic values. 2NF: no partial dependency on part of a composite key. 3NF: no transitive dependency. BCNF: every determinant is a superkey.</div></li>
+    <li><div class="q"><span class="qn">3</span>3NF vs BCNF — the real difference?</div><div class="a">3NF permits a non-key determinant if the dependent attribute is prime; BCNF forbids it. <strong>BCNF may not be dependency-preserving; 3NF decomposition always is.</strong> That's the exam question.</div></li>
+    <li><div class="q"><span class="qn">4</span>Candidate vs super vs primary key?</div><div class="a">Superkey = uniquely identifies. Candidate = <em>minimal</em> superkey. Primary = the chosen candidate key.</div></li>
+    <li><div class="q"><span class="qn">5</span>Isolation levels &amp; anomalies?</div><div class="a">Read Uncommitted (dirty, non-repeatable, phantom all possible) → Read Committed (no dirty) → Repeatable Read (no non-repeatable) → Serializable (none). Non-repeatable = a <em>row</em> changed on re-read; phantom = the <em>row set</em> changed.</div></li>
+    <li><div class="q"><span class="qn">6</span>Two-phase locking — what does it guarantee / not?</div><div class="a">Guarantees conflict-serializability. Does <strong>not</strong> prevent deadlock. Strict 2PL (hold locks to commit) also prevents cascading aborts.</div></li>
+    <li><div class="q"><span class="qn">7</span>Clustered vs non-clustered index?</div><div class="a">Clustered sets physical row order — <strong>one per table</strong>. Non-clustered is a separate structure with pointers — many allowed.</div></li>
+    <li><div class="q"><span class="qn">8</span>Why B+ trees for indexes?</div><div class="a">All data in leaves + linked leaves → efficient range scans; higher fanout → shallower tree → fewer disk reads. Hash index = only exact-equality, no ranges/ORDER BY.</div></li>
+    <li><div class="q"><span class="qn">9</span>Why doesn't <code>WHERE UPPER(name)='X'</code> use the index?</div><div class="a">Wrapping the column in a function makes the predicate <strong>non-sargable</strong>.</div></li>
+    <li><div class="q"><span class="qn">10</span>WHERE vs HAVING?</div><div class="a">WHERE filters rows <em>before</em> grouping; HAVING filters groups <em>after</em> aggregation.</div></li>
+    <li><div class="q"><span class="qn">11</span>DELETE vs TRUNCATE vs DROP?</div><div class="a">DELETE = DML, row-by-row, logged, rollback-able, fires triggers. TRUNCATE = DDL, deallocates pages, no triggers, resets identity. DROP removes the table itself.</div></li>
+    <li><div class="q"><span class="qn">12</span>UNION vs UNION ALL, and <code>NULL = NULL</code>?</div><div class="a">UNION removes duplicates (sort/hash, slower); UNION ALL concatenates. <code>NULL = NULL</code> → <strong>UNKNOWN</strong>, not TRUE. Use <code>IS NULL</code>.</div></li>
+    <li><div class="q"><span class="qn">13</span>ROW_NUMBER vs RANK vs DENSE_RANK?</div><div class="a">On ties: ROW_NUMBER = 1,2,3; RANK = 1,1,3; DENSE_RANK = 1,1,2.</div></li>
+  </ol>
+
+  <h4>The SQL write-outs to have muscle memory for</h4>
+  <div class="codeblock"><pre>-- Second-highest salary
+SELECT MAX(salary) FROM emp WHERE salary &lt; (SELECT MAX(salary) FROM emp);
+-- or
+SELECT DISTINCT salary FROM emp ORDER BY salary DESC LIMIT 1 OFFSET 1;
+
+-- Nth highest (window function)
+SELECT salary FROM (
+  SELECT salary, DENSE_RANK() OVER (ORDER BY salary DESC) r FROM emp
+) t WHERE r = N;
+
+-- Employees earning more than their department average
+SELECT e.* FROM emp e
+JOIN (SELECT dept_id, AVG(salary) a FROM emp GROUP BY dept_id) d
+  ON e.dept_id = d.dept_id AND e.salary &gt; d.a;
+
+-- Find duplicate emails
+SELECT email FROM person GROUP BY email HAVING COUNT(*) &gt; 1;
+
+-- Department-wise highest paid (tie-safe)
+SELECT * FROM (
+  SELECT e.*, RANK() OVER (PARTITION BY dept_id ORDER BY salary DESC) rk FROM emp e
+) t WHERE rk = 1;</pre></div>
+  <div class="tipbox"><b>Also know:</b> INNER vs LEFT/RIGHT/FULL OUTER joins (and what a self-join is), <code>GROUP BY</code> with <code>COUNT(*)</code> vs <code>COUNT(col)</code> (the latter skips NULLs), correlated subqueries, and CAP theorem (under a network <b>partition</b> you choose Consistency or Availability).</div>
+
+  <!-- ============ 5. CN ============ -->
+  <h2 id="cn"><span class="kicker">Domain 2 · CS fundamentals</span>Computer Networks</h2>
+  <p class="lead">CN is lighter than DBMS but reliably present: the TCP/IP model, TCP vs UDP, the handshake, and one subnetting calculation. Memorise the layer map and you catch most of it.</p>
+
+  <div class="chips">
+    <span class="chip k">TCP vs UDP</span><span class="chip k">3-way handshake</span><span class="chip k">OSI layers</span><span class="chip k">subnetting</span><span class="chip">congestion control</span><span class="chip">DNS</span><span class="chip">HTTP status</span><span class="chip">TLS</span>
+  </div>
+
+  <ol class="qbank">
+    <li><div class="q"><span class="qn">1</span>TCP vs UDP — five differences?</div><div class="a">Connection-oriented vs connectionless; reliable (retransmit) vs best-effort; ordered vs unordered; flow + congestion control vs none; 20-byte vs 8-byte header. UDP → DNS, VoIP, streaming, games.</div></li>
+    <li><div class="q"><span class="qn">2</span>Three-way handshake?</div><div class="a"><strong>SYN → SYN-ACK → ACK.</strong> Synchronises sequence numbers both directions and confirms reachability. Close is four-way (full-duplex): FIN, ACK, FIN, ACK.</div></li>
+    <li><div class="q"><span class="qn">3</span>What is TIME_WAIT for?</div><div class="a">2×MSL — lets delayed duplicates die and guarantees the final ACK can be retransmitted.</div></li>
+    <li><div class="q"><span class="qn">4</span>TCP congestion-control phases?</div><div class="a">Slow start (exponential to <em>ssthresh</em>) → congestion avoidance (linear/AIMD) → fast retransmit/recovery on 3 duplicate ACKs. Timeout → cwnd back to 1.</div></li>
+    <li><div class="q"><span class="qn">5</span>Flow vs congestion control?</div><div class="a">Flow control protects the <strong>receiver</strong> (advertised window); congestion control protects the <strong>network</strong> (cwnd).</div></li>
+    <li><div class="q"><span class="qn">6</span>OSI layers top→bottom, and device layers?</div><div class="a">Application, Presentation, Session, Transport, Network, Data-Link, Physical. Router = L3, switch = L2, hub = L1. Encryption/compression → Presentation.</div></li>
+    <li><div class="q"><span class="qn">7</span>ARP and DHCP?</div><div class="a">ARP resolves IP→MAC on the local link (broadcast request, unicast reply). DHCP = <strong>DORA</strong> (Discover, Offer, Request, Acknowledge).</div></li>
+    <li><div class="q"><span class="qn">8</span>Usable hosts in a <code>/26</code>? Split <code>192.168.1.0/24</code> into 4?</div><div class="a"><code>2^(32−26) − 2 = 62</code>. Four <code>/26</code> subnets: <code>.0</code>, <code>.64</code>, <code>.128</code>, <code>.192</code>. A <code>/30</code> gives 2 hosts (point-to-point).</div></li>
+    <li><div class="q"><span class="qn">9</span>Private IP ranges?</div><div class="a"><code>10.0.0.0/8</code>, <code>172.16.0.0/12</code>, <code>192.168.0.0/16</code>. NAT exists because of IPv4 exhaustion; it breaks end-to-end addressing.</div></li>
+    <li><div class="q"><span class="qn">10</span>HTTP status classes?</div><div class="a">1xx info, 2xx success, 3xx redirect, 4xx client error, 5xx server error. Know 301 vs 302, 401 vs 403, 502 vs 504.</div></li>
+    <li><div class="q"><span class="qn">11</span>What does the TLS handshake accomplish?</div><div class="a">Authenticates the server (certificate), negotiates the cipher, establishes a shared symmetric key (typically ECDHE → forward secrecy). HTTPS uses asymmetric for key exchange, symmetric for bulk data.</div></li>
+    <li><div class="q"><span class="qn">12</span>"You type a URL and hit enter" — the chain?</div><div class="a">DNS resolution → TCP handshake → TLS handshake → HTTP request → response → parse HTML, fetch subresources → render. The most common CN opener — be ready to go deep on any one step.</div></li>
+  </ol>
+
+  <!-- ============ 6. OOP ============ -->
+  <h2 id="oop"><span class="kicker">Domain 2 · CS fundamentals</span>OOP &amp; Java</h2>
+  <p class="lead">Goldman skews Java internally, so OOP MCQs are frequently Java-flavoured: collections behaviour, <code>equals/hashCode</code>, overriding rules, and output prediction. Learn the four pillars, then the Java gotchas that make good trick questions.</p>
+
+  <div class="chips">
+    <span class="chip k">4 pillars</span><span class="chip k">overload vs override</span><span class="chip k">collections</span><span class="chip k">equals/hashCode</span><span class="chip">SOLID</span><span class="chip">immutability</span><span class="chip">exceptions</span><span class="chip">JVM memory</span>
+  </div>
+
+  <ol class="qbank">
+    <li><div class="q"><span class="qn">1</span>Four pillars?</div><div class="a"><strong>Encapsulation, Abstraction, Inheritance, Polymorphism.</strong></div></li>
+    <li><div class="q"><span class="qn">2</span>Overloading vs overriding?</div><div class="a">Overloading = same name, different params, <strong>compile-time</strong> (static binding). Overriding = subclass redefines a method, <strong>runtime</strong> (dynamic dispatch via vtable).</div></li>
+    <li><div class="q"><span class="qn">3</span>Can you override a <code>static</code> method?</div><div class="a"><strong>No — you hide it.</strong> Resolution is by reference type, not object type. You cannot override <code>private</code> or <code>final</code> either. Classic MCQ.</div></li>
+    <li><div class="q"><span class="qn">4</span>Abstract class vs interface (modern Java)?</div><div class="a">Abstract class: state, constructors, single inheritance. Interface: no instance state, multiple inheritance, and since Java 8 <code>default</code>/<code>static</code> methods (Java 9 <code>private</code>). Diamond conflict → the class must override and use <code>Interface.super.method()</code>.</div></li>
+    <li><div class="q"><span class="qn">5</span><code>equals()</code>/<code>hashCode()</code> contract?</div><div class="a">Equal objects <strong>must</strong> have equal hash codes; unequal <em>may</em> collide. Break it and <code>HashMap</code>/<code>HashSet</code> silently misbehave.</div></li>
+    <li><div class="q"><span class="qn">6</span><code>==</code> vs <code>.equals()</code> for Strings? The string pool?</div><div class="a"><code>==</code> compares references. Literals are interned, so <code>"a"=="a"</code> is true but <code>new String("a")=="a"</code> is false.</div></li>
+    <li><div class="q"><span class="qn">7</span>Why is <code>String</code> immutable?</div><div class="a">Security, cached hashCode, thread safety, string-pool sharing. Use <code>StringBuilder</code> (mutable, unsynchronized) for loops — concatenating <code>String</code> in a loop is O(n²).</div></li>
+    <li><div class="q"><span class="qn">8</span><code>final</code> vs <code>finally</code> vs <code>finalize</code>?</div><div class="a">Modifier (no reassign/override/extend) · block that always runs · deprecated GC hook. A <code>return</code> in <code>finally</code> overrides a <code>return</code> in <code>try</code> — favourite trick.</div></li>
+    <li><div class="q"><span class="qn">9</span>Checked vs unchecked exceptions?</div><div class="a">Checked extend <code>Exception</code> (must declare/catch); unchecked extend <code>RuntimeException</code>; <code>Error</code> is unrecoverable. <code>finally</code> always runs except on <code>System.exit()</code>/JVM crash.</div></li>
+    <li><div class="q"><span class="qn">10</span>ArrayList vs LinkedList?</div><div class="a">ArrayList: O(1) random access, amortized O(1) append, cache-friendly. LinkedList: O(1) insert <em>given the node</em> but O(n) to find it. ArrayList wins almost always.</div></li>
+    <li><div class="q"><span class="qn">11</span>HashMap internals (Java 8+)?</div><div class="a">Array of buckets; collisions form a linked list that <strong>converts to a red-black tree at 8 nodes</strong> (table size ≥ 64). Default capacity 16, load factor 0.75, resize doubles + rehashes.</div></li>
+    <li><div class="q"><span class="qn">12</span>HashMap vs ConcurrentHashMap vs Hashtable?</div><div class="a">Not thread-safe / segmented CAS + per-bin locking / fully synchronized legacy. ConcurrentHashMap disallows null keys and values.</div></li>
+    <li><div class="q"><span class="qn">13</span>HashSet vs TreeSet vs LinkedHashSet?</div><div class="a">O(1) unordered · O(log n) sorted (red-black) · O(1) insertion-ordered.</div></li>
+    <li><div class="q"><span class="qn">14</span>SOLID?</div><div class="a">Single Responsibility · Open/Closed · Liskov Substitution · Interface Segregation · Dependency Inversion (depend on abstractions).</div></li>
+    <li><div class="q"><span class="qn">15</span>Is Java pass-by-value or reference?</div><div class="a"><strong>Always pass-by-value</strong> — for objects the <em>reference</em> is copied, so you can mutate the object but not reassign the caller's variable.</div></li>
+    <li><div class="q"><span class="qn">16</span>Thread-safe singleton?</div><div class="a">Double-checked locking with a <code>volatile</code> instance, or an <code>enum</code> singleton (serialization- and reflection-safe).</div></li>
+  </ol>
+
+  <!-- ============ 7. THEORY ============ -->
+  <h2 id="theory"><span class="kicker">Domain 3 · the boundary</span>Complexity &amp; DS theory (non-coding)</h2>
+  <p class="lead">You asked to skip DSA — but the OT's MCQ round asks <em>theory</em> about data structures and complexity, which is recall, not coding. These are the fast marks that live next to the code without requiring you to write any. Kept deliberately short.</p>
+
+  <ol class="qbank">
+    <li><div class="q"><span class="qn">1</span>Quicksort worst case, and when?</div><div class="a">O(n²) on already-sorted input with a naive pivot. Randomised / median-of-three pivots fix it. Average O(n log n).</div></li>
+    <li><div class="q"><span class="qn">2</span>Which common sorts are stable?</div><div class="a"><strong>Stable:</strong> merge, insertion, bubble, counting. <strong>Not:</strong> quicksort, heapsort, selection.</div></li>
+    <li><div class="q"><span class="qn">3</span>In-place <em>and</em> O(n log n) worst case?</div><div class="a"><strong>Heapsort.</strong> Merge isn't in-place; quicksort isn't worst-case O(n log n).</div></li>
+    <li><div class="q"><span class="qn">4</span>Build-heap from an array costs?</div><div class="a"><strong>O(n)</strong>, not O(n log n). Standard trap.</div></li>
+    <li><div class="q"><span class="qn">5</span>k-th smallest in an unsorted array?</div><div class="a">O(n) average (Quickselect), O(n) worst (median-of-medians), O(n log k) with a heap.</div></li>
+    <li><div class="q"><span class="qn">6</span>Preorder+inorder rebuilds a tree? Preorder+postorder?</div><div class="a">Yes to the first. No for general binary trees to the second (yes only for full binary trees). Inorder of a BST is sorted.</div></li>
+    <li><div class="q"><span class="qn">7</span>Dijkstra with negative edges?</div><div class="a">Fails. Use <strong>Bellman-Ford</strong> O(VE) (also detects negative cycles); Floyd-Warshall O(V³) all-pairs.</div></li>
+    <li><div class="q"><span class="qn">8</span>Kruskal vs Prim?</div><div class="a">Kruskal O(E log E) — sparse. Prim (binary heap) O(E log V) — dense. MST weight is unique; the tree is unique iff all weights distinct.</div></li>
+    <li><div class="q"><span class="qn">9</span>Union-Find with path compression + union by rank?</div><div class="a">O(α(n)) amortized — effectively constant.</div></li>
+    <li><div class="q"><span class="qn">10</span>Master theorem quickies?</div><div class="a"><code>T(n)=2T(n/2)+n</code> → O(n log n). <code>2T(n/2)+1</code> → O(n). <code>T(n/2)+1</code> → O(log n).</div></li>
+    <li><div class="q"><span class="qn">11</span>Amortized cost of dynamic-array append?</div><div class="a">O(1) amortized — doubling makes total copy work O(n) across n appends.</div></li>
+    <li><div class="q"><span class="qn">12</span>When does a Trie beat a hash map?</div><div class="a">Prefix queries, autocomplete, lexicographic order, shared-prefix memory savings.</div></li>
+  </ol>
+
+  <!-- ============ 8. QUANT ============ -->
+  <h2 id="quant"><span class="kicker">Domain 4 · quantitative</span>Quantitative &amp; Math</h2>
+  <p class="lead">Two flavours. The <strong>engineering math option</strong> (Goldman's own list: calculus, statistics, linear algebra, probability). And the <strong>quant aptitude MCQs</strong> (≈20 Q / 20 min: arithmetic, ratios, percentages, probability, data interpretation) — no calculator, so speed and mental math decide it. India campus versions push toward JEE-level probability and number theory.</p>
+
+  <h3>8.1 &nbsp;Probability &amp; combinatorics — the highest-frequency quant</h3>
+  <div class="formula">P(A∪B) = P(A) + P(B) − P(A∩B) &nbsp;·&nbsp; P(A|B) = P(A∩B)/P(B) &nbsp;·&nbsp; independent ⇒ P(A∩B)=P(A)P(B)</div>
+  <div class="formula">Bayes: P(A|B) = P(B|A)·P(A) / P(B) &nbsp;·&nbsp; nPr = n!/(n−r)! &nbsp;·&nbsp; nCr = n!/(r!(n−r)!)</div>
+  <div class="formula">E[X] = Σ x·P(x) &nbsp;·&nbsp; Var(X) = E[X²] − (E[X])² &nbsp;·&nbsp; E[aX+bY] = aE[X] + bE[Y] (always, even if dependent)</div>
+
+  <ol class="qbank">
+    <li><div class="q"><span class="qn">1</span>Two dice — P(sum = 7)?</div><div class="a">6 favourable / 36 = <strong>1/6</strong>. (Sum 7 is the most likely total.)</div></li>
+    <li><div class="q"><span class="qn">2</span>Expected number of coin flips to get the first head (fair coin)?</div><div class="a">Geometric with p=½ → <strong>E = 1/p = 2</strong>.</div></li>
+    <li><div class="q"><span class="qn">3</span>A bag has 3 red, 2 blue. Draw 2 without replacement — P(both red)?</div><div class="a">(3/5)(2/4) = <strong>3/10</strong>. Or C(3,2)/C(5,2)=3/10.</div></li>
+    <li><div class="q"><span class="qn">4</span>Birthday-style / at-least-one trick?</div><div class="a">P(at least one) = 1 − P(none). Compute the complement — almost always faster.</div></li>
+    <li><div class="q"><span class="qn">5</span>Bayes drill: a test is 99% accurate, disease prevalence 1%. Positive → P(disease)?</div><div class="a">≈ <strong>50%</strong>. Base rates dominate; low prevalence means many false positives. Know this counter-intuitive result — it's a favourite.</div></li>
+    <li><div class="q"><span class="qn">6</span>Continuous PDF: <code>f(x)=ax+x²</code> on [0,1]. Find a, then P(0.5≤X≤1).</div><div class="a">∫₀¹(ax+x²)dx = a/2 + 1/3 = 1 → a = 4/3. Then P = ∫₀.₅¹(4x/3 + x²)dx. (This exact style is reported on the GS math test.)</div></li>
+    <li><div class="q"><span class="qn">7</span>Arrangements of the letters in "LEVEL"?</div><div class="a">5!/(2!·2!) = <strong>30</strong> (repeated L's and E's).</div></li>
+    <li><div class="q"><span class="qn">8</span>Expected value of one fair die roll?</div><div class="a">(1+2+…+6)/6 = <strong>3.5</strong>.</div></li>
+  </ol>
+
+  <h3>8.2 &nbsp;Statistics you can be asked to state</h3>
+  <ul>
+    <li><strong>Mean / median / mode</strong>; when the median beats the mean (skew, outliers).</li>
+    <li><strong>Variance &amp; standard deviation</strong>; SD is in the same units as the data.</li>
+    <li><strong>Normal distribution 68–95–99.7 rule</strong> (within 1/2/3 SDs).</li>
+    <li><strong>Binomial</strong>: mean = np, variance = np(1−p). <strong>Uniform</strong> on [a,b]: mean = (a+b)/2.</li>
+    <li><strong>Correlation ≠ causation</strong>; correlation ∈ [−1, 1].</li>
+    <li><strong>Central Limit Theorem</strong> — sample means tend to normal as n grows, regardless of the underlying distribution.</li>
+  </ul>
+
+  <h3>8.3 &nbsp;Calculus &amp; linear algebra (engineering math option)</h3>
+  <div class="formula">d/dx[xⁿ]=nxⁿ⁻¹ · d/dx[eˣ]=eˣ · d/dx[ln x]=1/x · ∫xⁿdx = xⁿ⁺¹/(n+1) · chain/product/quotient rules</div>
+  <ul>
+    <li><strong>Optimisation</strong>: set f′(x)=0, classify with f″(x) (second-derivative test).</li>
+    <li><strong>Definite integral</strong> = signed area; area between curves = ∫(top − bottom).</li>
+    <li><strong>Matrix multiply</strong> (m×n)(n×p) → (m×p); not commutative.</li>
+    <li><strong>Determinant</strong> 0 ⇒ singular (no inverse, dependent rows). 2×2: <code>ad − bc</code>.</li>
+    <li><strong>Eigenvalues</strong>: solve <code>det(A − λI) = 0</code>; <code>Av = λv</code>. Rank = number of independent rows/columns.</li>
+  </ul>
+
+  <h3>8.4 &nbsp;Aptitude arithmetic — speed patterns</h3>
+  <div class="tbl-scroll">
+  <table>
+    <thead><tr><th>Type</th><th>The fast method</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Percentages</strong></td><td>x% of y = y% of x. Successive +a% then +b% → net a+b+ab/100. Fractions: 1/8=12.5%, 1/6≈16.67%, 1/3≈33.3%, 1/7≈14.28%.</td></tr>
+      <tr><td><strong>Profit/loss</strong></td><td>SP = CP(1 + profit%/100). Marked-price + discount chains.</td></tr>
+      <tr><td><strong>Ratios &amp; proportion</strong></td><td>Scale to a common term; "if a:b and b:c, then a:b:c."</td></tr>
+      <tr><td><strong>Averages</strong></td><td>New average shifts by (added − old avg)/(n+1). Weighted average = alligation.</td></tr>
+      <tr><td><strong>Time-speed-distance</strong></td><td>Relative speed adds (opposite) / subtracts (same direction). Average speed = 2ab/(a+b) for equal distances.</td></tr>
+      <tr><td><strong>Time &amp; work</strong></td><td>Work in unit-rates: A in <em>a</em> days → 1/a per day; combine rates.</td></tr>
+      <tr><td><strong>Simple/compound interest</strong></td><td>SI = PRT/100; CI = P(1+R/100)ᵀ − P. CI−SI over 2 yrs = P(R/100)².</td></tr>
+      <tr><td><strong>Number theory</strong></td><td>Divisibility rules, GCD/LCM (LCM·GCD = product of the two numbers), prime checks, modular arithmetic, last-digit cyclicity.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>8.5 &nbsp;Data interpretation</h3>
+  <p>Tables, bar/pie/line charts → percentage change, ratios, averages, "which category grew fastest." <strong>Method:</strong> read the axis units and totals first; approximate aggressively (round to convenient numbers, eliminate options far from your estimate); do the arithmetic only for the two closest choices. A pie chart's angle = (value/total)×360°.</p>
+
+  <!-- ============ 9. APTITUDE ============ -->
+  <h2 id="apt"><span class="kicker">Domain 5 · logical</span>Logical &amp; Aptitude reasoning</h2>
+  <p class="lead">Where a pre-round aptitude battery is used (some India cycles: 66 Q / 90 min), it spans numerical computation, numerical reasoning, verbal comprehension, abstract, diagrammatic and logical reasoning. Here's the pattern menu and how each is cracked.</p>
+
+  <div class="tbl-scroll">
+  <table>
+    <thead><tr><th>Pattern</th><th>What it looks like &amp; the crack</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Number/letter series</strong></td><td>Find the rule: differences, ratios, alternating series, squares/cubes, prime gaps. Check 2nd-order differences if 1st aren't obvious.</td></tr>
+      <tr><td><strong>Coding–decoding</strong></td><td>Letter↔number shifts (A=1…), positional swaps, symbol substitution. Write the alphabet with indices at the top of your rough sheet.</td></tr>
+      <tr><td><strong>Blood relations</strong></td><td>Draw a family tree; mark gender/generation. "Point-to" puzzles: work outward from "me."</td></tr>
+      <tr><td><strong>Direction sense</strong></td><td>Sketch the moves as vectors on a compass; net displacement + final facing.</td></tr>
+      <tr><td><strong>Syllogisms</strong></td><td>Venn diagrams. "All/Some/No" → draw every valid arrangement; a conclusion holds only if true in <em>all</em> of them.</td></tr>
+      <tr><td><strong>Seating arrangement</strong></td><td>Grid/circle diagram; place the most-constrained person first; test constraints one at a time.</td></tr>
+      <tr><td><strong>Data sufficiency</strong></td><td>Ask "does each statement <em>alone</em> pin the answer?" — don't actually solve, just check uniqueness. Beware assuming integers/positives.</td></tr>
+      <tr><td><strong>Abstract / diagrammatic</strong></td><td>Track one attribute at a time (rotation, count, shading, position). The rule is usually a single transformation per step.</td></tr>
+      <tr><td><strong>Verbal (T/F/Cannot say)</strong></td><td>Answer <em>only</em> from the passage. "Cannot say" if the passage neither confirms nor denies — do not use outside knowledge.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <!-- ============ 10. WRITTEN ============ -->
+  <h2 id="written"><span class="kicker">Domain 6 · the easy-to-miss one</span>The written / subjective section</h2>
+  <p class="lead">Two paragraph answers, ~200 words each, ~15 minutes — value-based behavioural questions dropped inside a coding test. Candidates who prepared only DSA get caught here. These are written STAR answers, and they're graded on structure and alignment to Goldman's values, not prose.</p>
+
+  <div class="dcard">
+    <h4>Goldman's values — anchor every answer to these</h4>
+    <p>The modern four: <strong>Partnership · Client Service · Integrity · Excellence</strong> — rooted in the 14 Business Principles, which open with <em>"Our clients' interests always come first."</em> Culture keywords they screen for: teamwork/collaboration, ownership, long-term thinking, doing the right thing when no one is watching, and commercial impact.</p>
+  </div>
+
+  <h4>The prompts you should have a story ready for</h4>
+  <ul>
+    <li><strong>Why Goldman Sachs?</strong> / Why this division? (Be specific — a team, a product, a value, a person you spoke to. Generic "prestige/pay" answers fail.)</li>
+    <li>Tell me about a time you <strong>worked in a team</strong> / handled conflict.</li>
+    <li>A time you <strong>failed</strong> or made a mistake — and what you changed.</li>
+    <li>A time you <strong>led</strong> or took ownership without being asked.</li>
+    <li>A time you acted with <strong>integrity</strong> under pressure.</li>
+    <li>Describe a <strong>challenging problem</strong> you solved and the impact.</li>
+    <li>Where do you see yourself / why finance + technology?</li>
+  </ul>
+
+  <div class="dcard">
+    <h4>The STAR skeleton (fits ~200 words)</h4>
+    <ul>
+      <li><strong>Situation</strong> (1–2 sentences) — set the context tightly.</li>
+      <li><strong>Task</strong> (1 sentence) — your specific responsibility.</li>
+      <li><strong>Action</strong> (3–4 sentences, the bulk) — what <em>you</em> did, in "I" not "we."</li>
+      <li><strong>Result</strong> (1–2 sentences) — quantify it, and name the value it demonstrates.</li>
+    </ul>
+  </div>
+
+  <h4>A model 200-word answer — "a time you worked in a team under pressure"</h4>
+  <div class="dcard">
+    <p style="font-style:italic; color:var(--muted); margin:0;">During our third-year software project, our four-person team was two days from the deadline when our database layer failed and one teammate dropped out (<strong>Situation</strong>). As the person who had designed the schema, I took responsibility for getting us to a working demo (<strong>Task</strong>). I first broke the remaining work into three parallel tracks and mapped each to a teammate's strength, then took the highest-risk track — the data migration — myself. I set up a shared checklist and a 30-minute check-in so blockers surfaced early rather than at the end, and I rewrote the failing queries to use indexed lookups after profiling showed a full-table scan (<strong>Action</strong>). We shipped a working demo on time; the migration ran in under two seconds versus the original nine, and our instructor graded the project highest in the cohort (<strong>Result</strong>). What I took from it is that under pressure, clear ownership and early communication matter more than individual heroics — which is the kind of partnership and client-first delivery I associate with Goldman Sachs (<strong>value link</strong>).</p>
+  </div>
+  <div class="tipbox"><b>Do:</b> one concrete story per answer, "I" over "we," a quantified result, and a one-line tie to a GS value. <b>Don't:</b> stay under the word limit at the cost of the Result; list responsibilities instead of a single narrative; use a story with no measurable outcome. <b>Pre-write and memorise 5–6 stories</b> mapped to teamwork / failure / leadership / integrity / challenge / "why GS" — most prompts are a re-skin of these.</div>
+
+  <!-- ============ 11. CRAFT ============ -->
+  <h2 id="craft"><span class="kicker">Meta</span>MCQ exam-craft &amp; negative marking</h2>
+  <p class="lead">The marking scheme changes the correct strategy. Do this math before the test, not during it.</p>
+
+  <div class="tbl-scroll">
+  <table>
+    <thead><tr><th>Scheme</th><th>Blind guess EV (4 options)</th><th>After eliminating 1</th><th>After eliminating 2</th></tr></thead>
+    <tbody>
+      <tr><td><strong>+3 / −1</strong></td><td class="num">0.25·3 + 0.75·(−1) = <strong>0</strong></td><td class="num">0.33·3 + 0.67·(−1) = <strong>+0.34</strong></td><td class="num">0.5·3 + 0.5·(−1) = <strong>+1.0</strong></td></tr>
+      <tr><td><strong>+5 / −2</strong> (GS India)</td><td class="num">0.25·5 + 0.75·(−2) = <strong>−0.25</strong></td><td class="num">0.33·5 + 0.67·(−2) = <strong>+0.33</strong></td><td class="num">0.5·5 + 0.5·(−2) = <strong>+1.5</strong></td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="win">
+    <b>The rule that falls out of the table:</b> a truly blind guess is roughly break-even or slightly negative — so <b>never guess blind</b>. But the moment you can <b>eliminate even one option</b>, the expected value turns positive under both schemes. <b>Eliminate first, then decide.</b> Skip anything you're below ~50% on with no eliminations; answer everything where you've knocked out an option.
+  </div>
+  <ul>
+    <li><strong>Two-pass the MCQs.</strong> Pass 1: answer the instant-recall ones and bank them. Pass 2: return to the ones needing elimination. Don't let one hard MCQ eat five easy ones' time.</li>
+    <li><strong>Watch for "output prediction" and "which is NOT true"</strong> — read the stem twice; the negation flips the answer.</li>
+    <li><strong>Sectioned tests are often one-way</strong> — you may not be able to return to a submitted section. Confirm before you move on.</li>
+    <li><strong>Read every problem in a coding section before writing any code</strong> — the easiest problem is frequently not the first one. (This is the mistake most people report making.)</li>
+  </ul>
+
+  <!-- ============ 12. PLAN ============ -->
+  <h2 id="plan"><span class="kicker">Execution</span>A non-DSA study plan</h2>
+  <p class="lead">Ten focused hours, sequenced by marks-per-hour. Do the GenAI and CS-fundamentals blocks first — they're the cheapest, most reliable marks.</p>
+
+  <div class="studystep"><div class="sn">Day 1</div><div class="st"><h4>GenAI block (highest edge)</h4><p>Read Domain 1 end-to-end twice. Be able to recite: temperature vs top-p, RAG vs fine-tuning, the MCP primitive table, ReAct, function-calling's "model only emits a request." This is the section others skip.</p></div></div>
+  <div class="studystep"><div class="sn">Day 2</div><div class="st"><h4>OS + DBMS</h4><p>OS Q&amp;A + the numeric drills (Gantt/waiting time, page faults, TLB, Banker's). DBMS Q&amp;A + write the five SQL queries from memory until fluent.</p></div></div>
+  <div class="studystep"><div class="sn">Day 3</div><div class="st"><h4>CN + OOP/Java</h4><p>Layer map, TCP/UDP, handshake, one subnetting calc. Java collections, equals/hashCode, overriding rules, output-prediction gotchas.</p></div></div>
+  <div class="studystep"><div class="sn">Day 4</div><div class="st"><h4>Quant + theory MCQs</h4><p>Probability/combinatorics/EV/Bayes worked problems; the arithmetic speed table; DS-theory MCQs. Do 20 timed quant questions, no calculator.</p></div></div>
+  <div class="studystep"><div class="sn">Day 5</div><div class="st"><h4>Written answers + a full mock</h4><p>Pre-write and memorise 5–6 STAR stories mapped to the value prompts, each ≤200 words. Then sit one timed mixed MCQ set and rehearse the elimination/two-pass routine.</p></div></div>
+
+  <!-- ============ 13. SOURCES ============ -->
+  <h2 id="sources"><span class="kicker">Appendix</span>Sources &amp; method</h2>
+  <p>This pack synthesises: Goldman Sachs' official <a href="https://www.goldmansachs.com/careers/blog/guide-to-hackerrank">HackerRank guide</a> and <a href="https://www.goldmansachs.com/our-firm/purpose-and-values">Purpose &amp; Values</a>; the sectioned-test and negative-marking structure from India-campus candidate reports (Code360 / PrepInsta / GeeksforGeeks-style write-ups and Glassdoor/Blind); recent 2026 OA experience posts describing the GenAI/LLM MCQ block; the quantitative-section shape from aptitude-test publishers; and your own OT reverse-engineering document for the exact MCQ topics observed. Technical answers (LLMs, MCP, OS, DBMS, CN, Java, math) are written to be correct as reference material, not quoted from any single source.</p>
+  <p><strong>MCP facts</strong> reflect the public specification: an open protocol introduced by Anthropic and open-sourced in November 2024, built on JSON-RPC 2.0, with host/client/server architecture, stdio + Streamable HTTP transports, and the Tools/Resources/Prompts primitives plus Sampling and Roots.</p>
+  <div class="note"><b>Honest caveat.</b> The exact section mix, timings and marking vary by role, region, and cycle — a US new-grad's "2 problems, 90 min" and an India-campus "5 sections, 135 min, negative marking" are both real. Treat the section <em>map</em> as indicative and confirm the specifics on your own invite/best-practices sheet. The content coverage here is built to be broad enough that whatever mix you get, you've seen it.</div>
+
+  <div class="foot">
+    Goldman Sachs OT — Non-DSA Study Pack · a companion to the <a href="./index.html">NITW placement report</a> and the <a href="https://tanujk1203.github.io/dsa-pattern-tracker/">DSA Pattern Tracker</a>. Private study document — synthesised reference, not affiliated with Goldman Sachs.
+  </div>
+
+</div>
+</body>
+</html>
